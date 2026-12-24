@@ -19,8 +19,11 @@ import {
   markHeaderAdClosed,
   persistSavedEvents,
   persistShowEmptyTracks,
+  clearStoredHosts,
+  readStoredHosts,
   readStoredList,
   readToggleCodes,
+  writeStoredHosts,
   writeStoredList,
   writeToggleCodes,
 } from "./storage.js";
@@ -82,8 +85,17 @@ function persistWeekdays() {
 }
 
 function persistHosts() {
-  let selected = Object.values(state.orgs).filter((org) => org.dropdownSelected).map((org) => org.orgNickname);
-  writeStoredList(STORAGE_KEYS.hosts, selected);
+  let known = Object.values(state.orgs).filter((org) => org.numEvents > 0);
+  let selected = known.filter((org) => org.dropdownSelected);
+  // All current hosts on means "all hosts", including ones added later.
+  if (selected.length === known.length) {
+    clearStoredHosts();
+    return;
+  }
+  writeStoredHosts(
+    selected.map((org) => org.orgNickname),
+    known.map((org) => org.orgNickname),
+  );
 }
 
 function applyStoredWeekdays() {
@@ -97,12 +109,19 @@ function applyStoredWeekdays() {
 }
 
 function applyStoredHosts() {
-  let stored = readStoredList(STORAGE_KEYS.hosts);
+  let stored = readStoredHosts();
   if (!stored) return;
-  let selected = new Set(stored);
+  let selected = new Set(stored.selected);
+  let known = new Set(stored.known);
   Object.values(state.orgs).forEach((org) => {
-    org.dropdownSelected = selected.has(org.orgNickname);
+    if (org.numEvents <= 0) {
+      org.dropdownSelected = false;
+      return;
+    }
+    // Hosts that were not around when filters were saved stay visible.
+    org.dropdownSelected = known.has(org.orgNickname) ? selected.has(org.orgNickname) : true;
   });
+  if (stored.legacy) persistHosts();
 }
 
 function updateCalendar() {

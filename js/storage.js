@@ -25,6 +25,34 @@ export function writeStoredList(key, items) {
   localStorage.setItem(key, JSON.stringify([...items]));
 }
 
+export function readStoredHosts() {
+  try {
+    let raw = localStorage.getItem(STORAGE_KEYS.hosts);
+    if (raw === null) return null;
+    let parsed = JSON.parse(raw);
+    // Older saves were only the selected nicknames. Treat that list as the hosts
+    // that existed then, so a host missing from the snapshot can still show.
+    if (Array.isArray(parsed)) return {selected: parsed, known: parsed, legacy: true};
+    if (parsed && Array.isArray(parsed.selected) && Array.isArray(parsed.known)) {
+      return {selected: parsed.selected, known: parsed.known, legacy: false};
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
+
+export function writeStoredHosts(selected, known) {
+  localStorage.setItem(STORAGE_KEYS.hosts, JSON.stringify({
+    selected: [...selected],
+    known: [...known],
+  }));
+}
+
+export function clearStoredHosts() {
+  localStorage.removeItem(STORAGE_KEYS.hosts);
+}
+
 export function loadSavedEvents() {
   return new Set(readStoredList(STORAGE_KEYS.savedEvents) || []);
 }
