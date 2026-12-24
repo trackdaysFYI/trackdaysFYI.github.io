@@ -4,7 +4,8 @@ export const STORAGE_KEYS = {
   eventTypes: "trackdaysFYI:userEventTypes",
   emptyTracks: "trackdaysFYI:showEmptyTracks",
   weekdays: "trackdaysFYI:userWeekdays",
-  hosts: "trackdaysFYI:userHosts",
+  hosts: "trackdaysFYI:userHosts",  // legacy selected-host list; drop after 2027-03-01
+  hostsOff: "trackdaysFYI:userHostsOff",
   travelRadius: "trackdaysFYI:travelRadius",
   homeLocation: "trackdaysFYI:homeLocation",
   headerAdClosed: "headerAdClosed",
@@ -25,31 +26,12 @@ export function writeStoredList(key, items) {
   localStorage.setItem(key, JSON.stringify([...items]));
 }
 
-export function readStoredHosts() {
-  try {
-    let raw = localStorage.getItem(STORAGE_KEYS.hosts);
-    if (raw === null) return null;
-    let parsed = JSON.parse(raw);
-    // Older saves were only the selected nicknames. Treat that list as the hosts
-    // that existed then, so a host missing from the snapshot can still show.
-    if (Array.isArray(parsed)) return {selected: parsed, known: parsed, legacy: true};
-    if (parsed && Array.isArray(parsed.selected) && Array.isArray(parsed.known)) {
-      return {selected: parsed.selected, known: parsed.known, legacy: false};
-    }
-    return null;
-  } catch (e) {
-    return null;
-  }
+export function clearStoredHostsOff() {
+  localStorage.removeItem(STORAGE_KEYS.hostsOff);
 }
 
-export function writeStoredHosts(selected, known) {
-  localStorage.setItem(STORAGE_KEYS.hosts, JSON.stringify({
-    selected: [...selected],
-    known: [...known],
-  }));
-}
-
-export function clearStoredHosts() {
+// Drop this cleanup after 2027-03-01, once old userHosts saves no longer matter.
+export function clearLegacyStoredHosts() {
   localStorage.removeItem(STORAGE_KEYS.hosts);
 }
 
@@ -116,7 +98,8 @@ export function persistShowEmptyTracks(enabled) {
 export function clearStoredFilters() {
   localStorage.removeItem(STORAGE_KEYS.emptyTracks);
   localStorage.removeItem(STORAGE_KEYS.weekdays);
-  localStorage.removeItem(STORAGE_KEYS.hosts);
+  localStorage.removeItem(STORAGE_KEYS.hosts);  // legacy; drop after 2027-03-01
+  localStorage.removeItem(STORAGE_KEYS.hostsOff);
   localStorage.removeItem(STORAGE_KEYS.travelRadius);
   localStorage.removeItem(STORAGE_KEYS.homeLocation);
 }
