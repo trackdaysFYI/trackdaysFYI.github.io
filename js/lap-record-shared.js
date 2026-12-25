@@ -576,7 +576,11 @@ function createLapRecordDialog(opts) {
         allowedClasses: formClasses(draft.vehicleType, draft.track),
         knownSubtracks: opts.getSubtracks(draft.track),
       }),
-      payload: () => createLapRecordPayload(draft),
+      payload: () => {
+        let payload = createLapRecordPayload(draft);
+        if (opts.mapSubmitTrack) payload.track = opts.mapSubmitTrack(draft.track);
+        return payload;
+      },
       onSuccess() {
         prepareRecordForm(form, draft.track, draft.vehicleType, formClasses, fillTracks, opts.getSubtracks);
       },

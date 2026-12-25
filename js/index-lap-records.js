@@ -22,8 +22,14 @@ let lapRecordsPreloadOk = false;
 let onPopupUpdate = null;
 let recordDialogCtrl = null;
 
+function catalogTrackId(nicknameKey) {
+  let track = state.tracks && state.tracks[nicknameKey];
+  return track && track.trackId ? String(track.trackId) : "";
+}
+
 function trackRecords(trackKey) {
-  let entry = lapRecords.tracks && lapRecords.tracks[trackKey];
+  let id = catalogTrackId(trackKey) || trackKey;
+  let entry = lapRecords.tracks && lapRecords.tracks[id];
   return entry && entry.records ? entry.records : [];
 }
 
@@ -39,7 +45,7 @@ export async function loadAllLapRecords() {
     if (!Array.isArray(records)) throw new Error("Unable to load lap records.");
     let byTrack = {};
     records.forEach((record) => {
-      let key = String(record.track || "").toUpperCase();
+      let key = String(record.trackId || "");
       if (!key) return;
       if (!byTrack[key]) byTrack[key] = [];
       byTrack[key].push(record);
@@ -56,8 +62,9 @@ export async function loadAllLapRecords() {
 export function finishLapRecordsPreload() {
   if (!PRELOAD_ALL_LAP_RECORDS || !lapRecordsPreloadOk || !state.tracks) return;
   Object.keys(state.tracks).forEach((key) => {
-    if (lapRecords.tracks[key]) return;
-    lapRecords.tracks[key] = {records: [], loading: false, loaded: true, error: ""};
+    let id = catalogTrackId(key);
+    if (!id || lapRecords.tracks[id]) return;
+    lapRecords.tracks[id] = {records: [], loading: false, loaded: true, error: ""};
   });
 }
 
@@ -66,24 +73,25 @@ export async function loadTrackRecords(trackKey) {
     onPopupUpdate?.();
     return;
   }
-  let entry = lapRecords.tracks[trackKey];
+  let id = catalogTrackId(trackKey) || trackKey;
+  let entry = lapRecords.tracks[id];
   if (entry && (entry.loaded || entry.loading)) {
     onPopupUpdate?.();
     return;
   }
   // Per-track path (also fallback if PRELOAD_ALL_LAP_RECORDS failed or is false).
   let token = {};
-  recordLoads[trackKey] = token;
-  lapRecords.tracks[trackKey] = {records: [], loading: true, loaded: false, error: ""};
+  recordLoads[id] = token;
+  lapRecords.tracks[id] = {records: [], loading: true, loaded: false, error: ""};
   if (state.lastOpenedTrack === trackKey) onPopupUpdate?.();
   try {
-    let records = await fetchJson(LAP_RECORDS_URL + "?track=" + encodeURIComponent(trackKey) + "&maxPerClass=3");
-    if (recordLoads[trackKey] !== token) return;
+    let records = await fetchJson(LAP_RECORDS_URL + "?track=" + encodeURIComponent(id) + "&maxPerClass=3");
+    if (recordLoads[id] !== token) return;
     if (!Array.isArray(records)) throw new Error("Unable to load lap records.");
-    lapRecords.tracks[trackKey] = {records, loading: false, loaded: true, error: ""};
+    lapRecords.tracks[id] = {records, loading: false, loaded: true, error: ""};
   } catch (err) {
-    if (recordLoads[trackKey] !== token) return;
-    lapRecords.tracks[trackKey] = {
+    if (recordLoads[id] !== token) return;
+    lapRecords.tracks[id] = {
       records: [],
       loading: false,
       loaded: false,
@@ -140,9 +148,10 @@ export function openRecordForm() {
 
 export function recordsListHtml(trackKey, wrapList) {
   let add = `<button type="button" class="rec-add" data-popup-action="add-record">Add a Lap Record</button>`;
-  let entry = lapRecords.tracks && lapRecords.tracks[trackKey];
+  let id = catalogTrackId(trackKey) || trackKey;
+  let entry = lapRecords.tracks && lapRecords.tracks[id];
   let records = trackRecords(trackKey);
-  let allRecords = records.length ? `<a class="rec-all" href="records.html?track=${encodeURIComponent(trackKey)}" target="_blank" rel="noopener">All records</a>` : "";
+  let allRecords = records.length ? `<a class="rec-all" href="records.html?track=${encodeURIComponent(id)}" target="_blank" rel="noopener">All records</a>` : "";
   let footer = `<div class="rec-footer">${allRecords}${add}</div>`;
   let body = (inner) => wrapList(inner, footer);
   if (entry && entry.loading && !records.length) return body(`<div class="empty">Loading lap records...</div>`);
@@ -217,5 +226,6 @@ export function initIndexLapRecords({updateTrackPopup}) {
     getDefaultTrack: () => state.lastOpenedTrack,
     getDefaultVehicleType: preferredRecordType,
     onTrackChange: (trackKey) => { if (trackKey) loadTrackRecords(trackKey); },
+    mapSubmitTrack: (nicknameKey) => catalogTrackId(nicknameKey) || nicknameKey,
   });
 }

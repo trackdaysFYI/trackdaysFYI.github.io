@@ -182,7 +182,7 @@ function chartDataKey(shown) {
     record.vehicleType || "",
     record.vehicleClass || "",
     record.subtrack || "",
-    String(record.track || "").toUpperCase(),
+    record.trackId || "",
   ].join("\0")).sort().join("\n");
 }
 
@@ -647,7 +647,7 @@ function referenceLapMs(refRecord, key) {
 }
 
 function layoutKey(record) {
-  return [String(record.track || "").toUpperCase(), record.subtrack || ""].join("\0");
+  return [record.trackId || "", record.subtrack || ""].join("\0");
 }
 
 function sectionTitle(key) {

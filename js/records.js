@@ -66,6 +66,10 @@ function trackKey() {
   return trackSelect.value;
 }
 
+function recordTrackId(record) {
+  return record && record.trackId ? String(record.trackId) : "";
+}
+
 function trackLabel(key) {
   return trackNames[key] || key;
 }
@@ -80,7 +84,7 @@ function scopedRecords() {
   let vehicle = vehicleSelect.value;
   let track = trackKey();
   return records.filter(record => {
-    if (track && String(record.track).toUpperCase() !== track) return false;
+    if (track && recordTrackId(record) !== track) return false;
     if (vehicle && record.vehicleType !== vehicle) return false;
     return true;
   });
@@ -89,7 +93,7 @@ function scopedRecords() {
 function trackHasSubtracks(key) {
   if (key) {
     if (Object.prototype.hasOwnProperty.call(trackSubtracks, key)) return trackSubtracks[key].length > 0;
-    return records.some(record => String(record.track).toUpperCase() === key && record.subtrack);
+    return records.some(record => recordTrackId(record) === key && record.subtrack);
   }
   if (Object.keys(trackSubtracks).some(name => trackSubtracks[name].length)) return true;
   return records.some(record => record.subtrack);
@@ -120,10 +124,10 @@ function fillSelect(select, values, allLabel) {
 }
 
 function fillTrackSelect() {
-  let current = trackKey() || (new URLSearchParams(location.search).get("track") || "").trim().toUpperCase();
+  let current = trackKey() || (new URLSearchParams(location.search).get("track") || "").trim();
   let keys = [...new Set([
     ...Object.keys(trackNames),
-    ...records.map(record => String(record.track).toUpperCase()),
+    ...records.map(recordTrackId).filter(Boolean),
   ])];
   if (current && !keys.includes(current)) keys.push(current);
   keys.sort((a, b) => trackLabel(a).localeCompare(trackLabel(b)) || a.localeCompare(b));
@@ -197,7 +201,7 @@ function recordKey(record) {
   if (record.recordId) return "id:" + record.recordId;
   return [
     record.time || "",
-    String(record.track || "").toUpperCase(),
+    recordTrackId(record),
     record.subtrack || "",
     record.holder || "",
     record.raceNumber || "",
@@ -239,7 +243,7 @@ function exportCsv() {
   shown.forEach(record => {
     lines.push([
       record.time || "",
-      trackLabel(record.track),
+      trackLabel(recordTrackId(record)),
       record.subtrack || "",
       record.holder || "",
       record.raceNumber || "",
@@ -282,7 +286,7 @@ function recordRow(record, includeClass, includeTrack, includeSubtrack, includeT
   let evidence = safeHttpUrl(record.evidence);
   let evidenceCell = evidence ? `<a href="${escapeHtml(evidence)}" target="_blank" rel="noopener">View</a>` : "";
   let classCell = includeClass ? `<td>${escapeHtml(classLabel)}</td>` : "";
-  let trackCell = includeTrack ? `<td>${escapeHtml(trackLabel(record.track))}</td>` : "";
+  let trackCell = includeTrack ? `<td>${escapeHtml(trackLabel(recordTrackId(record)))}</td>` : "";
   let subCell = includeSubtrack ? `<td>${escapeHtml(record.subtrack || "")}</td>` : "";
   let gap = isRef
     ? ` <span class="gap ref-mark" title="Reference">ref</span>`
@@ -324,7 +328,7 @@ function groupRows(shown, keyFor) {
 
 function classGroups(shown) {
   return groupRows(shown, record => [
-    String(record.track || "").toUpperCase(),
+    recordTrackId(record),
     record.subtrack || "",
     record.vehicleType || "",
     record.vehicleClass || "",
@@ -333,7 +337,7 @@ function classGroups(shown) {
 
 function subtrackGroups(shown) {
   return groupRows(shown, record => [
-    String(record.track || "").toUpperCase(),
+    recordTrackId(record),
     record.subtrack || "",
   ].join("\0"));
 }
@@ -401,7 +405,7 @@ function renderRows() {
     rowsEl.innerHTML = `<tr><td class="empty" colspan="${colspan}">No records match</td></tr>`;
     return;
   }
-  let multipleTracks = includeTrack && new Set(shown.map(record => String(record.track || "").toUpperCase())).size > 1;
+  let multipleTracks = includeTrack && new Set(shown.map(recordTrackId).filter(Boolean)).size > 1;
   if (!byClass) {
     let row = record => recordRow(record, true, includeTrack, includeSubtrack, includeType, gapFromReference(record, refMs));
     let withSubtrack = shown.filter(record => record.subtrack);
@@ -486,7 +490,7 @@ async function loadRecordsForSelection(track) {
   }
   if (allRecordsCache) {
     records = track
-      ? allRecordsCache.filter(record => String(record.track).toUpperCase() === track)
+      ? allRecordsCache.filter(record => recordTrackId(record) === track)
       : allRecordsCache;
     return {stale: false, fetched: false};
   }
@@ -587,7 +591,7 @@ function fillChangeForm(record) {
   changeForm.reset();
   let type = vehicleShortLabel(record.vehicleType);
   let parts = [
-    `<strong>${escapeHtml(trackLabel(record.track))}</strong>`,
+    `<strong>${escapeHtml(trackLabel(recordTrackId(record)))}</strong>`,
     record.subtrack ? escapeHtml(record.subtrack) : "",
     escapeHtml(formatHolder(record)),
     [type, record.vehicleClass].filter(Boolean).map(escapeHtml).join(" · "),
@@ -665,7 +669,7 @@ function changePayload(draft) {
   let payload = {
     action: changeUi.action,
     recordId: record.recordId,
-    track: record.track,
+    track: recordTrackId(record),
   };
   if (draft.note) payload.note = draft.note;
   if (changeUi.action === "delete") return payload;
@@ -710,10 +714,10 @@ wireReviewDialog(changeDialog, {
 });
 
 function subtracksForTrack(trackKey) {
-  let key = String(trackKey || "").toUpperCase();
-  let known = trackSubtracks[key] || trackSubtracks[trackKey] || [];
+  let key = String(trackKey || "");
+  let known = trackSubtracks[key] || [];
   let fromRecords = records
-    .filter(record => String(record.track || "").toUpperCase() === key)
+    .filter(record => recordTrackId(record) === key)
     .map(record => record.subtrack || "")
     .filter(Boolean);
   return [...new Set([...known, ...fromRecords])].sort((a, b) => a.localeCompare(b));
@@ -726,14 +730,13 @@ const recordDialogCtrl = createLapRecordDialog({
   getTrackEntries: () => {
     let keys = [...new Set([
       ...Object.keys(trackNames),
-      ...records.map(record => String(record.track).toUpperCase()),
+      ...records.map(recordTrackId).filter(Boolean),
     ])];
     return keys.map(key => ({key, label: trackLabel(key)}));
   },
   getSubtracks: subtracksForTrack,
   getRecordsForTrack: (key) => {
-    let upper = String(key || "").toUpperCase();
-    return records.filter(record => String(record.track || "").toUpperCase() === upper);
+    return records.filter(record => recordTrackId(record) === key);
   },
   getDefaultTrack: () => trackKey(),
   getDefaultVehicleType: () => (vehicleSelect.value === "M" ? "M" : "C"),
@@ -787,9 +790,13 @@ async function loadPage() {
     try {
       let data = await fetchJson(TRACKS_URL);
       (data.tracks || []).forEach(track => {
-        if (!track.nickname) return;
-        let key = String(track.nickname).toUpperCase();
-        trackNames[key] = track.name || track.nickname;
+        if (!track.trackId) return;
+        let key = String(track.trackId);
+        let name = track.name || track.nickname || key;
+        if (track.showNickname && track.nickname && track.nickname !== track.name) {
+          name += ` (${track.nickname})`;
+        }
+        trackNames[key] = name;
         trackSubtracks[key] = Array.isArray(track.subtracks)
           ? track.subtracks.map(name => String(name || "").trim()).filter(Boolean)
           : [];
