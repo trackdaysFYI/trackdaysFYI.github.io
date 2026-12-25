@@ -1,4 +1,4 @@
-import {INFINITE_RADIUS, RADIUS_VALUES, getEventKey, state} from "./filters.js";
+import {INFINITE_RADIUS, RADIUS_VALUES, eventTrackId, getEventKey, state} from "./filters.js";
 import {loadHomeLocation, loadRadiusIndex, persistHomeLocation, persistRadius} from "./storage.js";
 
 let locationDefault = [39.50, -98.35];  // Central US or GPS location
@@ -49,12 +49,12 @@ export function updateTrackDistances() {
   Object.keys(state.tracks).forEach((track) => {
     state.tracks[track].dist = milesBetween(lat, lng, state.tracks[track].lat, state.tracks[track].lon);
   });
-  state.trackdays.sort((a, b) => state.tracks[a.track].dist - state.tracks[b.track].dist);  // keep sorted for calendar order
+  state.trackdays.sort((a, b) => state.tracks[eventTrackId(a)].dist - state.tracks[eventTrackId(b)].dist);  // keep sorted for calendar order
 }
 
 export function updateTrackIcons(updateTrackVisibility) {
   let allTracks = Object.keys(state.tracks);
-  let tracksWithEvents = new Set(state.trackdays.filter(td => td.visibilityMap).map(td => td.track));
+  let tracksWithEvents = new Set(state.trackdays.filter(td => td.visibilityMap).map(td => eventTrackId(td)));
 
   if (updateTrackVisibility) {
     // visibilityMap already includes saved events. Empty Tracks also shows a matching vehicle with nothing listed.
@@ -69,7 +69,7 @@ export function updateTrackIcons(updateTrackVisibility) {
   let tracksWithSavedEvents = new Set();
   if (state.savedEventsSet.size) {
     state.trackdays.forEach((td) => {
-      if (state.savedEventsSet.has(getEventKey(td))) tracksWithSavedEvents.add(td.track);
+      if (state.savedEventsSet.has(getEventKey(td))) tracksWithSavedEvents.add(eventTrackId(td));
     });
   }
   allTracks.forEach((track) => {
@@ -128,11 +128,10 @@ export function getGPSLocation(onRefresh) {
 export function createTrackMarkers({onTrackOpen, onPopupOpen}) {
   Object.keys(state.tracks).forEach((trackName) => {
     let track = state.tracks[trackName];
-    mapMarkers[trackName] = new L.Marker([track.lat, track.lon], {title: track.nickname, icon: trackIconCheckered, opacity: 0.8});
+    mapMarkers[trackName] = new L.Marker([track.lat, track.lon], {title: track.nickname, trackId: trackName, icon: trackIconCheckered, opacity: 0.8});
     mapMarkers[trackName].bindPopup("", {maxHeight: 300, minWidth: 240, maxWidth: 550, closeButton: false});  // popup content updated on click
     mapMarkers[trackName].on("pointerdown", (e) => {
-      let trackKey = e.target.options.title.toUpperCase();
-      onTrackOpen(trackKey);
+      onTrackOpen(e.target.options.trackId || trackName);
     });
     // leaflet measures popup width before flex/scroll layout settles; remeasure after paint so text isn't truncated on first open
     mapMarkers[trackName].on("popupopen", (e) => {

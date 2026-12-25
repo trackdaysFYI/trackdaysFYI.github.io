@@ -45,7 +45,7 @@ export function dateRangeButtonLabel(monthFmt = "MMM") {
 }
 
 export function eventRowHtml(td) {
-  let track = state.tracks[td.track];
+  let track = state.tracks[td.trackId];
   let eventKey = getEventKey(td);
   let saved = state.savedEventsSet.has(eventKey);
   let org = state.orgs[td.org];

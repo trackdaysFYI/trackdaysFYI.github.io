@@ -22,8 +22,8 @@ let lapRecordsPreloadOk = false;
 let onPopupUpdate = null;
 let recordDialogCtrl = null;
 
-function catalogTrackId(nicknameKey) {
-  let track = state.tracks && state.tracks[nicknameKey];
+function catalogTrackId(trackKey) {
+  let track = state.tracks && state.tracks[trackKey];
   return track && track.trackId ? String(track.trackId) : "";
 }
 

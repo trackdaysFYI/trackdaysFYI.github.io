@@ -28,6 +28,7 @@ import {
 } from "./storage.js";
 import {
   getEventKey,
+  migrateSavedEventTrackIds,
   selectedWeekdays,
   setCalendarRange,
   state,
@@ -243,7 +244,12 @@ async function fetchAndNormalizeTrackdays() {
   document.getElementById("eventInfoText").hidden = false;
   document.getElementById("eventInfoSpinner").hidden = true;
 
-  state.tracks = rawTracks.reduce((obj, v) => {obj[v.nickname.toUpperCase()] = v; return obj;}, {});
+  state.tracks = rawTracks.reduce((obj, v) => {
+    if (!v.trackId) return obj;
+    obj[String(v.trackId)] = v;
+    return obj;
+  }, {});
+  migrateSavedEventTrackIds(state.tracks);
   let orgList = rawOrgs.map(org => ({
     ...org,
     numEvents: org.events.length,
@@ -254,7 +260,7 @@ async function fetchAndNormalizeTrackdays() {
     let parsed = parseIsoDate(td.date);
     let dateKey = parsed ? formatIsoUtcDate(parsed) : String(td.date || "");
     return {...td, dateKey, weekday: weekdayShort(dateKey)};
-  }).filter((td) => td.dateKey >= todayKey);
+  }).filter((td) => td.dateKey >= todayKey && td.trackId && state.tracks[td.trackId]);
   state.trackdays.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 
   orgList = orgList.map(({events, ...item}) => ({

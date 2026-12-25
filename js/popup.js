@@ -51,7 +51,7 @@ export function popupList(inner, foot) {
 export function updateTrackPopup() {
   if (state.lastOpenedTrack === undefined) return;
   let track = state.tracks[state.lastOpenedTrack];
-  let trackdaysAtTrack = state.trackdays.filter(td => td.track === state.lastOpenedTrack);
+  let trackdaysAtTrack = state.trackdays.filter(td => td.trackId === state.lastOpenedTrack);
   let trackdaysFiltered = trackdaysAtTrack.filter(td => td.visibilityMap);
   let hiddenTrackdays = trackdaysAtTrack.filter(td => !td.visibilityMap);
   let multipleVehicleTypes = (state.selectedVehicleTypes.size > 1);

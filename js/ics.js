@@ -51,7 +51,7 @@ export function downloadSavedEventsICS() {
   savedEvents.forEach((td) => {
     let startDate = compactIso(td.dateKey);
     let endDate = compactIso(addDays(td.dateKey, 1));
-    let track = state.tracks[td.track];
+    let track = state.tracks[td.trackId];
     let summary = `${track.nickname} - ${td.org}`;
     let eventType = [...td.eventType].map(eventShortLabel).join("/");
     let vehicleType = [...td.vehicleType].map(vehicleShortLabel).join("/");

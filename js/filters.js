@@ -35,8 +35,53 @@ function removePastSavedEvents() {
 }
 removePastSavedEvents();
 
+const TRACK_ID_RE = /^[0-9a-f]{8}$/;
+
+export function eventTrackId(td) {
+  return td && td.trackId ? String(td.trackId) : "";
+}
+
 export function getEventKey(td) {
-  return [td.dateKey, td.org, td.track, td.subtrack, td.eventType, td.vehicleType].join("|");
+  return [td.dateKey, td.org, eventTrackId(td), td.subtrack, td.eventType, td.vehicleType].join("|");
+}
+
+// Drop this cleanup after 2027-03-01. Old keys used nickname in the third field.
+export function migrateSavedEventTrackIds(tracks) {
+  if (!tracks) return;
+  let nickToId = {};
+  let duplicateNicks = new Set();
+  Object.keys(tracks).forEach((id) => {
+    let nick = String((tracks[id] && tracks[id].nickname) || "").toUpperCase();
+    if (!nick) return;
+    if (nickToId[nick] && nickToId[nick] !== id) duplicateNicks.add(nick);
+    else nickToId[nick] = id;
+  });
+  let changed = false;
+  let next = new Set();
+  state.savedEventsSet.forEach((key) => {
+    let parts = key.split("|");
+    if (parts.length < 3) {
+      next.add(key);
+      return;
+    }
+    let trackField = parts[2];
+    if (TRACK_ID_RE.test(trackField.toLowerCase())) {
+      next.add(key);
+      return;
+    }
+    let nick = trackField.toUpperCase();
+    let trackId = nickToId[nick];
+    if (!trackId || duplicateNicks.has(nick)) {
+      next.add(key);
+      return;
+    }
+    parts[2] = trackId;
+    next.add(parts.join("|"));
+    changed = true;
+  });
+  if (!changed) return;
+  state.savedEventsSet = next;
+  persistSavedEvents(state.savedEventsSet);
 }
 
 export function dateInRange(dateKey) {
@@ -68,7 +113,7 @@ export function trackWithinRadius(trackKey) {
 
 // opts toggles which checks apply: radius, date, day, org, vehicle, event
 export function passesFilters(td, opts = {}) {
-  if (opts.radius && !trackWithinRadius(td.track)) return false;
+  if (opts.radius && !trackWithinRadius(eventTrackId(td))) return false;
   if (opts.date && !dateInRange(td.dateKey)) return false;
   if (opts.day) {
     let days = opts.selectedDays || selectedWeekdays();
@@ -83,7 +128,7 @@ export function passesFilters(td, opts = {}) {
 export function updateTrackdaysVisibilityProperty() {
   let selectedDays = selectedWeekdays();
   state.trackdays.forEach((td) => {
-    let withinRadius = trackWithinRadius(td.track);
+    let withinRadius = trackWithinRadius(eventTrackId(td));
     let core = passesFilters(td, {date: true, day: true, org: true, vehicle: true, event: true, selectedDays});
     let isSaved = state.savedEventsSet.has(getEventKey(td));
     // Saved events skip most filters, but still respect the selected date range.
@@ -144,7 +189,7 @@ export function updatePillCounts() {
   document.getElementById("countTrackdays").textContent = shared.filter(td => hasEvent(td, "T") && vehicleMatch(td)).length;
   document.getElementById("countSchools").textContent = shared.filter(td => hasEvent(td, "S") && vehicleMatch(td)).length;
   document.getElementById("countRaces").textContent = shared.filter(td => hasEvent(td, "R") && vehicleMatch(td)).length;
-  let tracksWithEvents = new Set(state.trackdays.filter(td => td.visibilityCalendar).map(td => td.track));
+  let tracksWithEvents = new Set(state.trackdays.filter(td => td.visibilityCalendar).map(td => eventTrackId(td)));
   document.getElementById("countEmpty").textContent = Object.keys(state.tracks).filter((track) => {
     return trackWithinRadius(track) && !tracksWithEvents.has(track);
   }).length;
