@@ -85,7 +85,7 @@ export async function loadTrackRecords(trackKey) {
   lapRecords.tracks[id] = {records: [], loading: true, loaded: false, error: ""};
   if (state.lastOpenedTrack === trackKey) onPopupUpdate?.();
   try {
-    let records = await fetchJson(LAP_RECORDS_URL + "?track=" + encodeURIComponent(id) + "&maxPerClass=3");
+    let records = await fetchJson(LAP_RECORDS_URL + "?trackId=" + encodeURIComponent(id) + "&maxPerClass=3");
     if (recordLoads[id] !== token) return;
     if (!Array.isArray(records)) throw new Error("Unable to load lap records.");
     lapRecords.tracks[id] = {records, loading: false, loaded: true, error: ""};
@@ -151,7 +151,7 @@ export function recordsListHtml(trackKey, wrapList) {
   let id = catalogTrackId(trackKey) || trackKey;
   let entry = lapRecords.tracks && lapRecords.tracks[id];
   let records = trackRecords(trackKey);
-  let allRecords = records.length ? `<a class="rec-all" href="records.html?track=${encodeURIComponent(id)}" target="_blank" rel="noopener">All records</a>` : "";
+  let allRecords = records.length ? `<a class="rec-all" href="records.html?trackId=${encodeURIComponent(id)}" target="_blank" rel="noopener">All records</a>` : "";
   let footer = `<div class="rec-footer">${allRecords}${add}</div>`;
   let body = (inner) => wrapList(inner, footer);
   if (entry && entry.loading && !records.length) return body(`<div class="empty">Loading lap records...</div>`);

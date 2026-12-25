@@ -31,7 +31,9 @@ let recordsLoading = false;
 let loadedTrack = "";
 let pageLoading = false;
 let trackNames = {};
+let trackNicknames = {}; // legacy `track=` nickname lookup; remove June 2027
 let trackSubtracks = {};
+const TRACK_ID_RE = /^[0-9a-f]{8}$/;
 let viewMode = "class";
 let paramsApplied = false;
 let headerParamsApplied = false;
@@ -123,8 +125,32 @@ function fillSelect(select, values, allLabel) {
   select.value = values.includes(current) ? current : "";
 }
 
+// Canonical query is `trackId=` (8-hex) and stays. `track=` is legacy; remove June 2027.
+function requestedTrackId() {
+  let params = new URLSearchParams(location.search);
+  let trackId = (params.get("trackId") || "").trim().toLowerCase();
+  if (TRACK_ID_RE.test(trackId)) return trackId;
+  let track = (params.get("track") || "").trim();
+  if (!track) return "";
+  if (TRACK_ID_RE.test(track.toLowerCase())) return track.toLowerCase();
+  return trackNicknames[track.toUpperCase()] || "";
+}
+
+// Rewrite `track=` → `trackId=`. Drop this helper with `track=` in June 2027.
+function canonicalizeTrackUrl() {
+  let url = new URL(location.href);
+  let trackId = requestedTrackId();
+  let unresolved = !trackId && !!(url.searchParams.get("track") || "").trim();
+  if (unresolved) return "";
+  url.searchParams.delete("track");
+  if (trackId) url.searchParams.set("trackId", trackId);
+  else url.searchParams.delete("trackId");
+  if (url.href !== location.href) history.replaceState(null, "", url);
+  return trackId;
+}
+
 function fillTrackSelect() {
-  let current = trackKey() || (new URLSearchParams(location.search).get("track") || "").trim();
+  let current = trackKey() || requestedTrackId();
   let keys = [...new Set([
     ...Object.keys(trackNames),
     ...records.map(recordTrackId).filter(Boolean),
@@ -164,7 +190,8 @@ function syncParams() {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   };
-  set("track", trackSelect.value);
+  url.searchParams.delete("track"); // legacy; remove June 2027
+  set("trackId", trackSelect.value);
   set("vehicle", vehicleSelect.value);
   set("class", classSelect.value);
   set("subtrack", subtrackSelect.value);
@@ -469,7 +496,7 @@ function onFilterChange({ refillDependents } = {}) {
 
 async function fetchLapRecords(track, signal) {
   let url = track
-    ? LAP_RECORDS_URL + "?track=" + encodeURIComponent(track)
+    ? LAP_RECORDS_URL + "?trackId=" + encodeURIComponent(track)
     : LAP_RECORDS_URL;
   let data = await fetchJson(url, signal ? {signal} : undefined);
   if (!Array.isArray(data)) throw new Error("Unable to load lap records.");
@@ -797,6 +824,7 @@ async function loadPage() {
           name += ` (${track.nickname})`;
         }
         trackNames[key] = name;
+        if (track.nickname) trackNicknames[String(track.nickname).toUpperCase()] = key; // legacy `track=`
         trackSubtracks[key] = Array.isArray(track.subtracks)
           ? track.subtracks.map(name => String(name || "").trim()).filter(Boolean)
           : [];
@@ -806,6 +834,7 @@ async function loadPage() {
     }
     setAddRecordReady(Object.keys(trackNames).length > 0);
     recordDialogCtrl.sync();
+    canonicalizeTrackUrl();
 
     if (!headerParamsApplied) {
       applyParams();
