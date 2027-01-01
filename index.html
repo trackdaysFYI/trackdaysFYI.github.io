@@ -138,48 +138,47 @@
         </div>
 
         <div class="secondary-row">
-          <div class="filter-group day-group">
-            <span class="filter-label">When</span>
-            <div class="date-row">
-              <div id="dateFilterBar" class="date-filter-bar is-idle" role="button" tabindex="0" aria-label="Select dates on calendar"><span class="date-filter-bar-text">Select on calendar</span></div>
-              <select multiple id="daySelect" data-multiselect-search="false" data-multiselect-select-all="true"
-                data-txtNothingSelected="No weekdays selected" data-txtSelectedSuffix="weekdays" data-height="18rem">
-                <option selected value="Sun">Sunday</option>
-                <option selected value="Mon">Monday</option>
-                <option selected value="Tue">Tuesday</option>
-                <option selected value="Wed">Wednesday</option>
-                <option selected value="Thu">Thursday</option>
-                <option selected value="Fri">Friday</option>
-                <option selected value="Sat">Saturday</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="filter-group host-group">
-            <span class="filter-label">Host</span>
-            <select multiple id="orgSelect" data-multiselect-search="true" data-multiselect-select-all="true"
-              data-txtNothingSelected="No Hosts Selected" data-txtNothingAvailable="No Hosts Found"
-              data-txtSelectedSuffix="hosts selected" data-txtSearch="Search Hosts" data-height="16rem"></select>
-          </div>
-
           <div class="filter-group">
             <span class="filter-label">Travel radius</span>
             <div class="slider-row">
               <input id="radiusSlider" type="range" min="0" value="19" max="19" step="1" aria-label="Travel radius">
               <span class="slider-value">≤ <span id="displayedRadius">∞</span> mi</span>
             </div>
+          <div class="filter-group day-group" role="group" aria-labelledby="whenFilterLabel">
+            <span class="filter-label" id="whenFilterLabel">When</span>
+            <div id="calendar-dates" class="cal"></div>
+            <select multiple id="daySelect" data-multiselect-search="false" data-multiselect-select-all="true"
+              data-txtNothingSelected="No weekdays selected" data-txtSelectedSuffix="weekdays" data-height="18rem">
+              <option selected value="Sun">Sunday</option>
+              <option selected value="Mon">Monday</option>
+              <option selected value="Tue">Tuesday</option>
+              <option selected value="Wed">Wednesday</option>
+              <option selected value="Thu">Thursday</option>
+              <option selected value="Fri">Friday</option>
+              <option selected value="Sat">Saturday</option>
+            </select>
           </div>
 
-          <button id="resetFilters" class="btn-action" type="button">Reset filters</button>
+          </div>
+
+          <div class="filter-group host-group">
+            <span class="filter-label">Host</span>
+            <select multiple id="orgSelect" data-multiselect-search="true" data-multiselect-select-all="true"
+              data-txtNothingSelected="No Hosts Selected" data-txtNothingAvailable="No Hosts Found"
         </div>
+              data-txtSelectedSuffix="hosts selected" data-txtSearch="Search Hosts" data-height="16rem"></select>
+          </div>
+
+        <button id="resetFilters" class="btn-action" type="button">Reset filters</button>
       </div>
 
-      <div id="map" role="region" aria-label="Track map"></div>
-    </div>
-
-    <div id="calendar"></div>
-    <div class="calendar-export">
-      <button id="exportSavedEvents" class="btn-action" type="button" title="Download saved events as an ICS calendar file">Export ICS Calendar</button>
+      <div class="finder-results">
+        <div id="map" role="region" aria-label="Track map"></div>
+        <div id="calendar" class="cal cal-month-detail"></div>
+        <div class="calendar-export">
+          <button id="exportSavedEvents" class="btn-action" type="button" title="Download saved events as an ICS calendar file">Export ICS Calendar</button>
+        </div>
+      </div>
     </div>
     <hr>
   </main>

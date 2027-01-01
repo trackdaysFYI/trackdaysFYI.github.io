@@ -59,9 +59,7 @@ import {
   setRecordsOpen,
 } from "./index-lap-records.js";
 import {initIndexSuggest, reportMissingEvent} from "./index-suggest.js";
-import {dateRangeButtonLabel} from "./calendar.js";
 import {
-  calendarClearDatesHtml,
   initCalendarMonth,
   renderCalendarView,
   resetCalendarMonth,
@@ -133,37 +131,12 @@ function updateDropdown() {
   orgSelectControl.refresh();
 }
 
-function updateDateFilterBar() {
-  let bar = document.getElementById("dateFilterBar");
-  if (!bar) return;
-  let ranged = !!(state.selectedCalendarStart && state.selectedCalendarEnd);
-  if (!ranged) {
-    bar.classList.add("is-idle");
-    bar.classList.remove("is-chip");
-    bar.removeAttribute("aria-hidden");
-    bar.setAttribute("role", "button");
-    bar.setAttribute("tabindex", "0");
-    bar.setAttribute("aria-label", "Select dates on calendar");
-    bar.innerHTML = `<span class="date-filter-bar-text">Select on calendar</span>`;
-    return;
-  }
-  let label = dateRangeButtonLabel();
-  bar.classList.remove("is-idle");
-  bar.classList.add("is-chip");
-  bar.removeAttribute("aria-hidden");
-  bar.removeAttribute("role");
-  bar.removeAttribute("tabindex");
-  bar.removeAttribute("aria-label");
-  bar.innerHTML = `<span class="date-filter-bar-text">${escapeHtml(label)}</span>${calendarClearDatesHtml()}`;
-}
-
 function refresh({trackVisibility = false, popup = false, calendar = false, dropdown = false} = {}) {
   updateTrackdaysVisibilityProperty();
   updateTrackIcons(trackVisibility);
   if (popup) updateTrackPopup();
   if (calendar) updateCalendar();
   if (dropdown) updateDropdown();
-  updateDateFilterBar();
 }
 
 function clearCalendarDateFilter() {
@@ -429,22 +402,6 @@ function wireStaticListeners() {
     event.preventDefault();
     onEventSaveToggle(star);
   }, true);
-
-  let dateFilterBar = document.getElementById("dateFilterBar");
-  dateFilterBar.addEventListener("click", (event) => {
-    if (event.target.closest("[data-cal-clear-range]")) {
-      clearCalendarDateFilter();
-      return;
-    }
-    if (!dateFilterBar.classList.contains("is-idle")) return;
-    document.getElementById("calendar")?.scrollIntoView({behavior: "smooth", block: "start"});
-  });
-  dateFilterBar.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    if (!dateFilterBar.classList.contains("is-idle")) return;
-    event.preventDefault();
-    document.getElementById("calendar")?.scrollIntoView({behavior: "smooth", block: "start"});
-  });
 
   const headerAd = document.getElementById("fotosort-ad");
   if (isHeaderAdClosed()) headerAd.hidden = true;

@@ -56,11 +56,11 @@ function calendarMonthsHorizontal() {
   return calendarMonthsMq.matches;
 }
 
-// Portrait <-> landscape often crosses the stacked/side-by-side breakpoint. Carrying an
+// Portrait <-> landscape often crosses the calendar navigation breakpoint. Carrying an
 // arbitrary active month across axes was flaky — reset to the current month instead.
 function onCalendarMonthsLayoutChange() {
-  let root = document.getElementById("calendar");
-  if (!root?.querySelector(".cal-month") || !monthCtx) return;
+  let root = document.getElementById("calendar-dates");
+  if (!root?.querySelector(".cal-month-grid") || !monthCtx) return;
   resetCalendarMonth();
   // Let the max-width layout CSS apply before measuring / binding scroll.
   requestAnimationFrame(() => monthCtx.updateCalendar());
@@ -95,10 +95,10 @@ function stepMonthCarousel(view, dir) {
 
 function mountCalendarGrid(root, bounds, horizontal) {
   if (mounted?.destroy) mounted.destroy();
-  root.innerHTML = `<div class="cal cal-month"><div class="cal-month-layout"><div class="cal-month-board"><div class="cal-month-grid"><div class="cal-month-weekdays" aria-hidden="true">${calendarWeekdays}</div><div class="cal-month-scroll">${calendarMonthsSkeletonHtml(bounds)}</div></div></div><div class="cal-month-detail"></div></div></div>`;
+  root.innerHTML = `<div class="cal-month-grid"><div class="cal-month-weekdays" aria-hidden="true">${calendarWeekdays}</div><div class="cal-month-scroll">${calendarMonthsSkeletonHtml(bounds)}</div></div>`;
   let grid = root.querySelector(".cal-month-grid");
   let scroll = root.querySelector(".cal-month-scroll");
-  let detail = root.querySelector(".cal-month-detail");
+  let detail = document.getElementById("calendar");
   let dayButtons = new Map();
   let dayDateLabels = new Map();
   grid.querySelectorAll("[data-cal-day]").forEach((btn) => {
@@ -156,7 +156,7 @@ function alignScrollToActiveMonth(view, range) {
 }
 
 export function renderCalendarView() {
-  let root = document.getElementById("calendar");
+  let root = document.getElementById("calendar-dates");
   let bounds = selectableDateBounds();
   let range = activeCalendarRange();
   let horizontal = calendarMonthsHorizontal();

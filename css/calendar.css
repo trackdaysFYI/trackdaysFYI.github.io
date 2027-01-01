@@ -15,13 +15,13 @@
   text-align: center;
 }
 .cal-month-note {margin: 0.55rem 0 0; font-size: 0.7rem; font-weight: 400; line-height: 1.3; color: var(--muted); text-align: center;}
-#calendar .cal-month-detail .cal-list {margin-top: 0.28rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: rgb(255 255 255 / 0.03);}
-#calendar .cal-month-detail > .cal-list:first-child {margin-top: 0;}
-#calendar .cal-month-detail .cal-event {border: 0; border-radius: 0; background: transparent;}
-#calendar .cal-month-detail .cal-event + .cal-event {border-top: 1px solid rgb(255 255 255 / 0.08);}
-#calendar .cal-month-detail .cal-event.is-saved {box-shadow: inset 3px 0 0 #f5d76e;}
-#calendar .cal-month-detail .cal-event-main {padding-top: 0.28rem; padding-bottom: 0.28rem; border-radius: 0;}
-#calendar .cal-month-detail .event-save-star {width: 36px; height: 36px;}
+#calendar .cal-list {margin-top: 0.28rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: rgb(255 255 255 / 0.03);}
+#calendar > .cal-list:first-child {margin-top: 0;}
+#calendar .cal-event {border: 0; border-radius: 0; background: transparent;}
+#calendar .cal-event + .cal-event {border-top: 1px solid rgb(255 255 255 / 0.08);}
+#calendar .cal-event.is-saved {box-shadow: inset 3px 0 0 #f5d76e;}
+#calendar .cal-event-main {padding-top: 0.28rem; padding-bottom: 0.28rem; border-radius: 0;}
+#calendar .event-save-star {width: 36px; height: 36px;}
 .cal-month-group + .cal-month-group {margin-top: 0.55rem;}
 
 .cal-clear-dates {
@@ -46,19 +46,6 @@
 }
 .cal-clear-dates:hover {opacity: 1; background: rgb(0 0 0 / 0.2);}
 
-.date-filter-bar {display: flex; align-items: center; justify-content: center; gap: .35rem; width: 100%;}
-.date-filter-bar.is-idle {cursor: pointer;}
-.date-filter-bar.is-idle::before {
-  content: "";
-  width: 1.15em;
-  height: 1.15em;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7'%3E%3Crect x='2' y='4' width='16' height='14' rx='2'/%3E%3Cpath d='M6 1v6m8-6v6M2 9h16m-11 4h3'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-.filter-bar .date-filter-bar.is-chip {background: var(--accent-soft); padding: .25rem; height: auto; min-height: 2.5rem;}
-.date-filter-bar.is-chip .date-filter-bar-text {white-space: normal; text-wrap: balance;}
-.date-row .multiselect-trigger span {white-space: normal; line-height: 1.1;}
-
 .cal-range-header {
   box-sizing: border-box;
   position: sticky;
@@ -77,18 +64,16 @@
 }
 .cal-range-header-text {white-space: nowrap; font-size: 0.85rem; font-weight: 500; color: white;}
 
-.cal-month-layout {display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 1.25rem 2rem; align-items: start; width: 100%;}
-.cal-month-board {min-width: 0;}
-#calendar .cal-month-detail > .cal-month-heading:first-child {margin-bottom: 0.28rem;}
-#calendar .cal-month-grid {
+#calendar > .cal-month-heading:first-child {margin-bottom: 0.28rem;}
+#calendar-dates .cal-month-grid {
   position: relative;
-  max-height: min(28rem, 70vh);
+  max-height: min(21rem, 65vh);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
-#calendar .cal-month-grid::after {
+#calendar-dates .cal-month-grid::after {
   content: "";
   position: absolute;
   left: 0;
@@ -99,8 +84,8 @@
   z-index: 2;
   background: linear-gradient(to bottom, transparent, var(--bg));
 }
-#calendar .cal-month-weekdays {position: sticky; top: 0; z-index: 1; background: var(--bg); flex: 0 0 auto;}
-#calendar .cal-month-scroll {
+#calendar-dates .cal-month-weekdays {position: sticky; top: 0; z-index: 1; background: var(--bg); flex: 0 0 auto;}
+#calendar-dates .cal-month-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
@@ -108,49 +93,43 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
   /* Fade clearance + room so the last month can scroll up into the active slot */
-  padding-bottom: min(15rem, 38vh);
+  padding-bottom: min(17rem, 65vh);
 }
-#calendar .cal-month-scroll::-webkit-scrollbar {display: none;}
+#calendar-dates .cal-month-scroll::-webkit-scrollbar {display: none;}
 .cal-month-label {margin: 0.7rem 0 0.25rem; text-align: center; font-size: 0.82rem; font-weight: 700; color: white;}
 .cal-month-nav {display: none;}
 .cal-month-section:first-child .cal-month-label {margin-top: 0.15rem;}
 .cal-month-section.is-inactive {transition: opacity 0.15s ease;}
 .cal-month-section.is-inactive,
-#calendar .cal-month-grid .cal-day.is-outside-range {opacity: 0.38;}
-#calendar .cal-month-grid .cal-day.is-outside-range:hover {opacity: 0.55;}
-#calendar .cal-month-grid.is-dragging {user-select: none; touch-action: none; -webkit-touch-callout: none;}
-#calendar .cal-month-grid .cal-day {-webkit-touch-callout: none;}
-#calendar .cal-month-grid .cal-day:not(.is-outside) .cal-day-num {font-weight: 700; color: var(--soft);}
-#calendar .cal-month-grid .cal-day:not(.is-outside).is-saved .cal-day-num {color: #f5d76e;}
-#calendar .cal-month-grid .cal-day.is-outside .cal-day-num {font-weight: 400; color: rgb(255 255 255 / 0.22);}
-#calendar .cal-month-grid .cal-day.has-events {background: color-mix(in srgb, var(--accent) calc(var(--heat, 0) * 68%), transparent);}
-#calendar .cal-month-grid button.cal-day.has-events:hover:not(.is-selected) {background: color-mix(in srgb, var(--accent) calc(var(--heat, 0) * 68%), rgb(45, 51, 57));}
-#calendar .cal-month-grid .cal-day.is-selected {box-shadow: inset 0 0 0 1.5px rgb(186 148 58 / 0.55);}
-#calendar .cal-month-grid .cal-day.is-selected:not(.has-events) {background: transparent;}
-#calendar .cal-month-grid .cal-day.is-range-start,
-#calendar .cal-month-grid .cal-day.is-range-end {
+#calendar-dates .cal-month-grid .cal-day.is-outside-range {opacity: 0.38;}
+#calendar-dates .cal-month-grid .cal-day.is-outside-range:hover {opacity: 0.55;}
+#calendar-dates .cal-month-grid.is-dragging {user-select: none; touch-action: none; -webkit-touch-callout: none;}
+#calendar-dates .cal-month-grid .cal-day {-webkit-touch-callout: none;}
+#calendar-dates .cal-month-grid .cal-day:not(.is-outside) .cal-day-num {font-weight: 700; color: var(--soft);}
+#calendar-dates .cal-month-grid .cal-day:not(.is-outside).is-saved .cal-day-num {color: #f5d76e;}
+#calendar-dates .cal-month-grid .cal-day.is-outside .cal-day-num {font-weight: 400; color: rgb(255 255 255 / 0.22);}
+#calendar-dates .cal-month-grid .cal-day.has-events {background: color-mix(in srgb, var(--accent) calc(var(--heat, 0) * 68%), transparent);}
+#calendar-dates .cal-month-grid button.cal-day.has-events:hover:not(.is-selected) {background: color-mix(in srgb, var(--accent) calc(var(--heat, 0) * 68%), rgb(45, 51, 57));}
+#calendar-dates .cal-month-grid .cal-day.is-selected {box-shadow: inset 0 0 0 1.5px rgb(186 148 58 / 0.55);}
+#calendar-dates .cal-month-grid .cal-day.is-selected:not(.has-events) {background: transparent;}
+#calendar-dates .cal-month-grid .cal-day.is-range-start,
+#calendar-dates .cal-month-grid .cal-day.is-range-end {
   box-shadow: inset 0 0 0 2px #f5d76e;
 }
-#calendar .cal-month-grid .cal-day.is-today.is-selected {box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 0 0 3.5px rgb(186 148 58 / 0.55);}
-#calendar .cal-month-grid .cal-day.is-today.is-range-start,
-#calendar .cal-month-grid .cal-day.is-today.is-range-end {
+#calendar-dates .cal-month-grid .cal-day.is-today.is-selected {box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 0 0 3.5px rgb(186 148 58 / 0.55);}
+#calendar-dates .cal-month-grid .cal-day.is-today.is-range-start,
+#calendar-dates .cal-month-grid .cal-day.is-today.is-range-end {
   box-shadow: inset 0 0 0 2px #f5d76e, inset 0 0 0 4px rgb(186 148 58 / 0.55);
 }
-/* Keeps side-by-side list tall enough so month changes don't jump the sticky board. */
-.cal-month-detail {position: sticky; top: 0.75rem; min-height: 36rem;}
-
 @media (max-width: 700px) {
-  .cal-month-layout {grid-template-columns: 1fr;}
-  .cal-month-board {width: 100%;}
-  .cal-month-detail {position: static; min-height: 0;}
   .cal-range-header {top: 0.35rem;}
   /* Transform carousel: avoids overflow-x (blocks vertical page scroll on mobile). */
-  #calendar .cal-month-grid {max-height: none; overflow: hidden;}
-  #calendar .cal-month-grid::after {display: none;}
-  #calendar .cal-month-grid,
-  #calendar .cal-month-grid .cal-day,
-  #calendar .cal-month-scroll {touch-action: pan-y;}
-  #calendar .cal-month-scroll {
+  #calendar-dates .cal-month-grid {max-height: none; overflow: hidden;}
+  #calendar-dates .cal-month-grid::after {display: none;}
+  #calendar-dates .cal-month-grid,
+  #calendar-dates .cal-month-grid .cal-day,
+  #calendar-dates .cal-month-scroll {touch-action: pan-y;}
+  #calendar-dates .cal-month-scroll {
     display: flex;
     flex-direction: row;
     flex: 0 0 auto;
@@ -160,15 +139,15 @@
     padding-bottom: 0;
     transition: transform 0.2s ease;
   }
-  #calendar .cal-month-section {flex: 0 0 100%; min-width: 100%; box-sizing: border-box;}
-  #calendar .cal-month-section .cal-month-label {
+  #calendar-dates .cal-month-section {flex: 0 0 100%; min-width: 100%; box-sizing: border-box;}
+  #calendar-dates .cal-month-section .cal-month-label {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
     margin-top: 0.15rem;
   }
-  #calendar .cal-month-nav {
+  #calendar-dates .cal-month-nav {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -180,29 +159,26 @@
     background: transparent;
     cursor: pointer;
   }
-  #calendar .cal-month-nav::before {
+  #calendar-dates .cal-month-nav::before {
     content: "";
     width: 0.42em;
     height: 0.42em;
     border-left: 2px solid var(--muted);
     border-bottom: 2px solid var(--muted);
   }
-  #calendar .cal-month-nav[data-cal-month-dir="-1"]::before {transform: rotate(45deg);}
-  #calendar .cal-month-nav[data-cal-month-dir="1"]::before {transform: rotate(-135deg);}
-  #calendar .cal-month-section:first-child [data-cal-month-dir="-1"],
-  #calendar .cal-month-section:last-child [data-cal-month-dir="1"] {visibility: hidden; pointer-events: none;}
-}
-
-@media (min-width: 62rem) {
-  .cal-month-layout {grid-template-columns: 20rem minmax(0, 1fr); column-gap: 1.5rem;}
+  #calendar-dates .cal-month-nav[data-cal-month-dir="-1"]::before {transform: rotate(45deg);}
+  #calendar-dates .cal-month-nav[data-cal-month-dir="1"]::before {transform: rotate(-135deg);}
+  #calendar-dates .cal-month-section:first-child [data-cal-month-dir="-1"],
+  #calendar-dates .cal-month-section:last-child [data-cal-month-dir="1"] {visibility: hidden; pointer-events: none;}
 }
 
 [data-theme="light"] :is(.cal-month-heading, .cal-month-label, #calendar .cal-event-title) {color: var(--soft);}
-[data-theme="light"] #calendar .cal-month-detail .cal-list {background: var(--field);}
+[data-theme="light"] #calendar .cal-list {background: var(--field);}
 [data-theme="light"] #calendar .cal-event + .cal-event {border-color: var(--line);}
 [data-theme="light"] #calendar .cal-event-price {color: #186543;}
-[data-theme="light"] #calendar .cal-month-grid .is-outside .cal-day-num {color: #858a8d;}
-[data-theme="light"] #calendar .cal-month-grid .cal-day.has-events {background: color-mix(in srgb, #7eb7e7 calc(var(--heat, 0) * 75%), transparent);}
-[data-theme="light"] #calendar .cal-month-grid button.cal-day:hover:not(.is-selected), [data-theme="light"] #calendar a.cal-event-main:hover {background: var(--row-hover);}
-[data-theme="light"] #calendar .cal-month-grid .cal-day.is-selected {box-shadow: inset 0 0 0 2px var(--accent);}
-[data-theme="light"] #calendar :is(.cal-event.is-saved .cal-event-title, .event-save-star[aria-pressed=true], .cal-month-grid .cal-day.is-saved:not(.is-outside) .cal-day-num) {color: #795200;}
+[data-theme="light"] #calendar-dates .cal-month-grid .is-outside .cal-day-num {color: #858a8d;}
+[data-theme="light"] #calendar-dates .cal-month-grid .cal-day.has-events {background: color-mix(in srgb, #7eb7e7 calc(var(--heat, 0) * 75%), transparent);}
+[data-theme="light"] #calendar-dates .cal-month-grid button.cal-day:hover:not(.is-selected), [data-theme="light"] #calendar a.cal-event-main:hover {background: var(--row-hover);}
+[data-theme="light"] #calendar-dates .cal-month-grid .cal-day.is-selected {box-shadow: inset 0 0 0 2px var(--accent);}
+[data-theme="light"] #calendar :is(.cal-event.is-saved .cal-event-title, .event-save-star[aria-pressed=true]),
+[data-theme="light"] #calendar-dates .cal-day.is-saved:not(.is-outside) .cal-day-num {color: #795200;}
