@@ -349,8 +349,9 @@ function wireFilterControls() {
       let [dateB] = b.split("|");
       return dateA.localeCompare(dateB) || a.localeCompare(b);
     }).map((eventKey) => {
-      let [date, org, track] = eventKey.split("|");
-      return `${date} | ${track} | ${org}`;
+      let [date, org, trackId] = eventKey.split("|");
+      let track = state.tracks[trackId];
+      return `${date} | ${track?.nickname || track?.name || trackId} | ${org}`;
     }).join("\n");
     if (state.savedEventsSet.size > 0 && confirm(`Also clear all saved events?\n\n${savedEventsPrompt}`)) {
       state.savedEventsSet.clear();
