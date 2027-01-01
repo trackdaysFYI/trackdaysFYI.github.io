@@ -183,6 +183,18 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
   --accent: #326ca5;
   --accent-soft: #225580;
 }
+[data-theme="light"] :is(.leaflet-popup, .suggest-dialog) {
+  --panel-bg: #f3f6f9;
+  --panel-ink: #182e43;
+  --panel-muted: #516478;
+  --panel-label: #516478;
+  --panel-dim: #40566b;
+  --panel-line: #bdcbd7;
+  --panel-rail: #d4e0ea;
+  --panel-scroll: #879bae;
+  --panel-hover: #e1eaf2;
+}
+[data-theme="light"] .leaflet-popup:not(.dragMe) :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip) {background: var(--panel-bg);}
 [data-theme="light"] #map .leaflet-tile-pane {filter: saturate(.9);}
 
 [data-theme="dark"] body {
@@ -218,8 +230,7 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .4rem;
-  padding: 0 .7rem;
+  width: 2.35rem;
   height: 2rem;
   border-radius: 4px;
   font-size: .8rem;
@@ -301,7 +312,16 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
 #map .leaflet-control-zoom a {color: #162634; width: 36px; height: 36px; line-height: 36px;}
 #map .leaflet-control-zoom .leaflet-disabled {color: #999;}
 [data-theme="light"] .on .pill-count {color: var(--muted);}
-[data-theme="light"] .multiselect-dropdown-list-wrapper {--soft: white; --muted: #ccd4dc;}
+[data-theme="light"] .multiselect-dropdown-list-wrapper {
+  background: var(--field);
+  box-shadow: 0 12px 32px rgb(24 46 67 / 0.18);
+}
+[data-theme="light"] .multiselect-dropdown-search {
+  background: var(--bg);
+  color: var(--soft);
+}
+[data-theme="light"] .multiselect-dropdown-list label:hover {background: var(--row-hover);}
+[data-theme="light"] .multiselect-dropdown-all-selector {border-bottom-color: var(--line);}
 [data-theme="light"] .site-ad {background: #253238;}
 
 @media (min-width: 62rem) {
@@ -317,8 +337,6 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
   #resetFilters:hover {color: var(--selected); border-color: var(--selected);}
 }
 @media (max-width: 71rem) {
-  .theme-picker span {display: none;}
-  .theme-picker label {width: 2.35rem; padding: 0;}
   .filter-bar {font-size: .8rem;}
   .filter-bar :is(.multiselect-trigger, .btn-action) {padding: 0 .45rem;}
 }

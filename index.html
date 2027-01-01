@@ -47,7 +47,7 @@
 
   <link href="css/tokens.css" type="text/css" rel="stylesheet" />
   <link href="css/multiselect-dropdown.css" type="text/css" rel="stylesheet" />
-  <link href="css/site.css" type="text/css" rel="stylesheet" />
+  <link href="css/site.css?v=popup-theme" type="text/css" rel="stylesheet" />
   <link href="css/calendar.css" type="text/css" rel="stylesheet" />
   <link href="css/record-form.css" type="text/css" rel="stylesheet" />
 
@@ -88,12 +88,10 @@
       <label title="Dark theme">
         <input type="radio" name="theme" value="dark" aria-label="Dark" checked>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
-        <span>Dark</span>
       </label>
       <label title="Light theme">
         <input type="radio" name="theme" value="light" aria-label="Light">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-        <span>Light</span>
       </label>
     </div>
     <script>
@@ -144,6 +142,8 @@
               <input id="radiusSlider" type="range" min="0" value="19" max="19" step="1" aria-label="Travel radius">
               <span class="slider-value">≤ <span id="displayedRadius">∞</span> mi</span>
             </div>
+          </div>
+
           <div class="filter-group day-group" role="group" aria-labelledby="whenFilterLabel">
             <span class="filter-label" id="whenFilterLabel">When</span>
             <div id="calendar-dates" class="cal"></div>
@@ -159,15 +159,13 @@
             </select>
           </div>
 
-          </div>
-
           <div class="filter-group host-group">
             <span class="filter-label">Host</span>
             <select multiple id="orgSelect" data-multiselect-search="true" data-multiselect-select-all="true"
               data-txtNothingSelected="No Hosts Selected" data-txtNothingAvailable="No Hosts Found"
-        </div>
               data-txtSelectedSuffix="hosts selected" data-txtSearch="Search Hosts" data-height="16rem"></select>
           </div>
+        </div>
 
         <button id="resetFilters" class="btn-action" type="button">Reset filters</button>
       </div>
