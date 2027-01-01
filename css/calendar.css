@@ -15,7 +15,7 @@
   text-align: center;
 }
 .cal-month-note {margin: 0.55rem 0 0; font-size: 0.7rem; font-weight: 400; line-height: 1.3; color: var(--muted); text-align: center;}
-#calendar .cal-month-detail .cal-list {margin-top: 0.28rem; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: rgb(255 255 255 / 0.03);}
+#calendar .cal-month-detail .cal-list {margin-top: 0.28rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: rgb(255 255 255 / 0.03);}
 #calendar .cal-month-detail > .cal-list:first-child {margin-top: 0;}
 #calendar .cal-month-detail .cal-event {border: 0; border-radius: 0; background: transparent;}
 #calendar .cal-month-detail .cal-event + .cal-event {border-top: 1px solid rgb(255 255 255 / 0.08);}
@@ -46,40 +46,18 @@
 }
 .cal-clear-dates:hover {opacity: 1; background: rgb(0 0 0 / 0.2);}
 
-.date-filter-bar {
-  box-sizing: border-box;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.2rem 0.35rem;
-  margin: 0;
-  width: fit-content;
-  max-width: 100%;
-  /* Match .segmented button.colored padding / line-height */
-  padding: 0.35rem 0.35rem 0.35rem 0.8rem;
-  line-height: 1.35;
-  /* padding + line-box + 1px border each side - fixed so idle/chip never shifts layout */
-  height: calc(0.7rem + 1.35em + 2px);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
-  text-align: center;
+.date-filter-bar {display: flex; align-items: center; justify-content: center; gap: .35rem; width: 100%;}
+.date-filter-bar.is-idle {cursor: pointer;}
+.date-filter-bar.is-idle::before {
+  content: "";
+  width: 1.15em;
+  height: 1.15em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7'%3E%3Crect x='2' y='4' width='16' height='14' rx='2'/%3E%3Cpath d='M6 1v6m8-6v6M2 9h16m-11 4h3'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.date-filter-bar.is-idle {
-  border-style: dashed;
-  border-color: var(--line);
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-.date-filter-bar.is-idle .date-filter-bar-text {color: var(--muted); font-weight: 300;}
-.date-filter-bar.is-idle:hover {border-color: var(--accent); color: var(--soft);}
-.date-filter-bar.is-idle:hover .date-filter-bar-text {color: var(--soft);}
-.date-filter-bar.is-chip {background-color: var(--accent-soft); color: rgb(255, 255, 255); padding-right: 0.35rem;}
-.date-filter-bar.is-chip .date-filter-bar-text {color: white;}
-.date-filter-bar-text {white-space: nowrap;}
+.filter-bar .date-filter-bar.is-chip {background: var(--accent-soft); padding: .25rem; height: auto; min-height: 2.5rem;}
+.date-filter-bar.is-chip .date-filter-bar-text {white-space: normal; text-wrap: balance;}
+.date-row .multiselect-trigger span {white-space: normal; line-height: 1.1;}
 
 .cal-range-header {
   box-sizing: border-box;
@@ -214,3 +192,17 @@
   #calendar .cal-month-section:first-child [data-cal-month-dir="-1"],
   #calendar .cal-month-section:last-child [data-cal-month-dir="1"] {visibility: hidden; pointer-events: none;}
 }
+
+@media (min-width: 62rem) {
+  .cal-month-layout {grid-template-columns: 20rem minmax(0, 1fr); column-gap: 1.5rem;}
+}
+
+[data-theme="light"] :is(.cal-month-heading, .cal-month-label, #calendar .cal-event-title) {color: var(--soft);}
+[data-theme="light"] #calendar .cal-month-detail .cal-list {background: var(--field);}
+[data-theme="light"] #calendar .cal-event + .cal-event {border-color: var(--line);}
+[data-theme="light"] #calendar .cal-event-price {color: #186543;}
+[data-theme="light"] #calendar .cal-month-grid .is-outside .cal-day-num {color: #858a8d;}
+[data-theme="light"] #calendar .cal-month-grid .cal-day.has-events {background: color-mix(in srgb, #7eb7e7 calc(var(--heat, 0) * 75%), transparent);}
+[data-theme="light"] #calendar .cal-month-grid button.cal-day:hover:not(.is-selected), [data-theme="light"] #calendar a.cal-event-main:hover {background: var(--row-hover);}
+[data-theme="light"] #calendar .cal-month-grid .cal-day.is-selected {box-shadow: inset 0 0 0 2px var(--accent);}
+[data-theme="light"] #calendar :is(.cal-event.is-saved .cal-event-title, .event-save-star[aria-pressed=true], .cal-month-grid .cal-day.is-saved:not(.is-outside) .cal-day-num) {color: #795200;}

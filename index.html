@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,13 @@
   <title>Find Trackdays Near You — Thousands of Events, Updated Daily | Trackdays.fyi</title>
   <link rel="canonical" href="https://trackdays.fyi/">
   <meta name="theme-color" content="#22262a">
+  <script>
+    try {
+      if (localStorage.getItem("finderTheme") === "light") {
+        document.documentElement.dataset.theme = "light";
+      }
+    } catch {}
+  </script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Trackdays.fyi">
   <meta property="og:title" content="Find Trackdays Near You — Thousands of Events, Updated Daily | Trackdays.fyi">
@@ -60,96 +67,115 @@
   </div>
 <div class="center container">
   <header>
-    <div>
-      <img src="img/tach.svg" width="80" alt="">
-      <h1 class="gray"><b>Trackdays</b>.fyi</h1>
-      <h2>Every trackday, school, and race.<br>One calendar, updated daily.</h2>
+    <div class="brand">
+      <img src="img/tach.svg" width="54" alt="">
+      <h1><b>Trackdays</b>.fyi</h1>
     </div>
+    <p>Every trackday, school, and race.<br>One calendar, updated daily.</p>
+    <div class="lead">
+      <div id="eventInfoText" hidden>
+        <span><strong id="numTrackdays"></strong> events · <strong id="numOrgs"></strong> organizers</span>
+        <br>
+        Updated <button id="lastSyncMessage" type="button"></button>
+      </div>
+      <div id="eventInfoSpinner">
+        <span>Loading events…</span>
+        <img src="loading.gif" width="18" alt="">
+      </div>
+    </div>
+    <a href="records.html">Lap records <span aria-hidden="true">↗</span></a>
+    <div class="theme-picker" role="radiogroup" aria-label="Color theme">
+      <label title="Dark theme">
+        <input type="radio" name="theme" value="dark" aria-label="Dark" checked>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+        <span>Dark</span>
+      </label>
+      <label title="Light theme">
+        <input type="radio" name="theme" value="light" aria-label="Light">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <span>Light</span>
+      </label>
+    </div>
+    <script>
+      const themePicker = document.querySelector(".theme-picker");
+      const root = document.documentElement;
+      function updateThemeColor() {
+        document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--bg").trim();
+      }
+      themePicker.querySelector('input[value="' + root.dataset.theme + '"]').checked = true;
+      updateThemeColor();
+      themePicker.addEventListener("change", ({target}) => {
+        root.dataset.theme = target.value;
+        updateThemeColor();
+        try { localStorage.setItem("finderTheme", target.value); } catch {}
+      });
+    </script>
   </header>
 
   <main>
-    <div class="lead">
-      <div id="eventInfoText" hidden>
-        <span>Tracking <span id="numTrackdays"></span> events from <span id="numOrgs"></span> organizers.</span>
-        <br>
-        <span>Last sync was <b><button id="lastSyncMessage" type="button"></button></b>.</span>
-      </div>
-      <div id="eventInfoSpinner">
-        <span>Loading events...</span>
-        <br>
-        <img src="loading.gif" alt="">
-      </div>
-    </div>
+    <div id="syncInfo"></div>
+    <div class="finder">
+      <div class="filter-bar">
+        <div class="toggle-row">
+          <div class="filter-group">
+            <span class="filter-label">Vehicle</span>
+            <div class="segmented">
+              <button type="button" class="colored on" id="showCarEvents">Car <span class="pill-count" id="countCar"></span></button>
+              <button type="button" class="colored on" id="showMotoEvents">Motorcycle <span class="pill-count" id="countMoto"></span></button>
+              <button type="button" class="colored on" id="showSumoEvents">Supermoto <span class="pill-count" id="countSumo"></span></button>
+            </div>
+          </div>
 
-    <p id="syncInfo"></p>
-    <hr class="tight">
-
-    <div class="filter-bar control-font">
-      <div class="toggle-row">
-      <div class="filter-group">
-        <span class="filter-label">Vehicle</span>
-        <div class="segmented">
-          <button type="button" class="colored on" id="showCarEvents">Car <span class="pill-count" id="countCar"></span></button>
-          <button type="button" class="colored on" id="showMotoEvents">Motorcycle <span class="pill-count" id="countMoto"></span></button>
-          <button type="button" class="colored on" id="showSumoEvents">Supermoto <span class="pill-count" id="countSumo"></span></button>
-        </div>
-      </div>
-
-      <div class="filter-group">
-        <span class="filter-label">Event</span>
-        <div class="segmented">
-          <button type="button" class="colored on" id="showTrackdays">Trackdays <span class="pill-count" id="countTrackdays"></span></button>
-          <button type="button" class="colored on" id="showSchools">Schools <span class="pill-count" id="countSchools"></span></button>
-          <button type="button" class="colored on" id="showRaces">Races <span class="pill-count" id="countRaces"></span></button>
-          <button type="button" class="colored on" id="showTracksWithoutEvents">Empty Tracks <span class="pill-count" id="countEmpty"></span></button>
-        </div>
-      </div>
-      </div>
-
-      <div class="secondary-row">
-      <div class="filter-group day-group">
-        <span class="filter-label">When</span>
-        <div class="date-row">
-          <div id="dateFilterBar" class="date-filter-bar is-idle" role="button" tabindex="0" aria-label="Select dates on calendar"><span class="date-filter-bar-text">Select on calendar</span></div>
-          <select multiple id="daySelect" data-multiselect-search="false" data-multiselect-select-all="true"
-            data-txtNothingSelected="No weekdays selected" data-txtSelectedSuffix="weekdays" data-height="18rem">
-          <option selected value="Sun">Sunday</option>
-          <option selected value="Mon">Monday</option>
-          <option selected value="Tue">Tuesday</option>
-          <option selected value="Wed">Wednesday</option>
-          <option selected value="Thu">Thursday</option>
-          <option selected value="Fri">Friday</option>
-          <option selected value="Sat">Saturday</option>
-        </select>
-        </div>
-      </div>
-
-      <div class="filter-group host-group">
-        <span class="filter-label">Host</span>
-        <select multiple id="orgSelect" data-multiselect-search="true" data-multiselect-select-all="true"
-          data-txtNothingSelected="No Hosts Selected" data-txtNothingAvailable="No Hosts Found"
-          data-txtSelectedSuffix="hosts selected" data-txtSearch="Search Hosts" data-height="16rem"></select>
-      </div>
-
-      <div class="filter-group">
-        <span class="filter-label">Limits</span>
-        <div class="slider-stack">
-          <div class="slider-row">
-            <span>Travel</span>
-            <input id="radiusSlider" type="range" min="0" value="19" max="19" step="1" aria-label="Travel radius">
-            <span class="slider-value">≤ <span id="displayedRadius">∞</span> mi</span>
+          <div class="filter-group">
+            <span class="filter-label">Event</span>
+            <div class="segmented">
+              <button type="button" class="colored on" id="showTrackdays">Trackdays <span class="pill-count" id="countTrackdays"></span></button>
+              <button type="button" class="colored on" id="showSchools">Schools <span class="pill-count" id="countSchools"></span></button>
+              <button type="button" class="colored on" id="showRaces">Races <span class="pill-count" id="countRaces"></span></button>
+              <button type="button" class="colored on" id="showTracksWithoutEvents">Empty tracks <span class="pill-count" id="countEmpty"></span></button>
+            </div>
           </div>
         </div>
+
+        <div class="secondary-row">
+          <div class="filter-group day-group">
+            <span class="filter-label">When</span>
+            <div class="date-row">
+              <div id="dateFilterBar" class="date-filter-bar is-idle" role="button" tabindex="0" aria-label="Select dates on calendar"><span class="date-filter-bar-text">Select on calendar</span></div>
+              <select multiple id="daySelect" data-multiselect-search="false" data-multiselect-select-all="true"
+                data-txtNothingSelected="No weekdays selected" data-txtSelectedSuffix="weekdays" data-height="18rem">
+                <option selected value="Sun">Sunday</option>
+                <option selected value="Mon">Monday</option>
+                <option selected value="Tue">Tuesday</option>
+                <option selected value="Wed">Wednesday</option>
+                <option selected value="Thu">Thursday</option>
+                <option selected value="Fri">Friday</option>
+                <option selected value="Sat">Saturday</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-group host-group">
+            <span class="filter-label">Host</span>
+            <select multiple id="orgSelect" data-multiselect-search="true" data-multiselect-select-all="true"
+              data-txtNothingSelected="No Hosts Selected" data-txtNothingAvailable="No Hosts Found"
+              data-txtSelectedSuffix="hosts selected" data-txtSearch="Search Hosts" data-height="16rem"></select>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Travel radius</span>
+            <div class="slider-row">
+              <input id="radiusSlider" type="range" min="0" value="19" max="19" step="1" aria-label="Travel radius">
+              <span class="slider-value">≤ <span id="displayedRadius">∞</span> mi</span>
+            </div>
+          </div>
+
+          <button id="resetFilters" class="btn-action" type="button">Reset filters</button>
+        </div>
       </div>
 
-      <div class="filter-group">
-        <span class="filter-label" aria-hidden="true">&nbsp;</span>
-        <button id="resetFilters" class="btn-action" type="button">Reset</button>
-      </div>
-      </div>
+      <div id="map" role="region" aria-label="Track map"></div>
     </div>
-
-    <div id="map"></div>
 
     <div id="calendar"></div>
     <div class="calendar-export">
