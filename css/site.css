@@ -43,14 +43,15 @@ body {
   background-position: top center;
 }
 hr {margin: 1rem 0; border: 0; border-top: 1px solid; opacity:0.25;}  /* divider */
-h1, h5 {margin-top: 0; margin-bottom: 0; font-weight: 500;}
+h1, h2 {margin-top: 0; margin-bottom: 0; font-weight: 500;}
 h1 {font-size: 2.4rem;}
-h5 {font-size: 1.2rem;}
+header h2 {font-size: 1.2rem;}
 b {font-weight: bolder;}  /* lighter bold */
 svg, header img {vertical-align: middle;}
 
 .container {max-width: 67em; padding: 1rem;}
 .lead {font-size: 1.1rem; font-weight: 300;}
+footer a {color: var(--accent);}
 .center {margin-left: auto; margin-right: auto; text-align: center;}
 .gray {color: var(--muted)}
 

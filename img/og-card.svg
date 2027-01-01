@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="0%" r="80%">
+      <stop offset="0%" stop-color="rgb(57,115,172)" stop-opacity="0.35"/>
+      <stop offset="60%" stop-color="rgb(57,115,172)" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="rgb(34,38,42)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <image href="tach.svg" x="510" y="52" width="180" height="118"/>
+  <text x="600" y="268" text-anchor="middle" font-family="'Noto Sans', Arial, sans-serif" font-size="92" fill="rgb(255,255,255)"><tspan font-weight="800">Trackdays</tspan><tspan font-weight="400" fill="rgb(176,176,176)">.fyi</tspan></text>
+  <text x="600" y="340" text-anchor="middle" font-family="'Noto Sans', Arial, sans-serif" font-size="40" font-weight="500" fill="rgb(255,255,255)">Every trackday, school, and race.</text>
+  <text x="600" y="392" text-anchor="middle" font-family="'Noto Sans', Arial, sans-serif" font-size="40" font-weight="500" fill="rgb(255,255,255)">One calendar, updated daily.</text>
+  <line x1="450" y1="452" x2="750" y2="452" stroke="rgb(57,115,172)" stroke-width="3"/>
+  <text x="600" y="512" text-anchor="middle" font-family="'Noto Sans', Arial, sans-serif" font-size="30" fill="rgb(176,176,176)">Thousands of trackdays, HPDEs, racing schools &amp; races</text>
+  <text x="600" y="556" text-anchor="middle" font-family="'Noto Sans', Arial, sans-serif" font-size="30" fill="rgb(176,176,176)">from hundreds of organizers</text>
+</svg>
