@@ -47,9 +47,13 @@
     <label class="search">Search
       <input id="name" type="search" placeholder="Name(s), number(s), or vehicle(s), comma-separated" autocomplete="off">
     </label>
-    <label class="track">Track
+    <div class="track">
+      <div class="track-head">
+        <label for="track">Track</label>
+        <a id="finder-track-link" class="finder-track-link" href="index.html" hidden>Find events at this track</a>
+      </div>
       <select id="track"></select>
-    </label>
+    </div>
     <label>Vehicle
       <select id="vehicle">
         <option value="">All</option>
@@ -115,9 +119,6 @@
   </div>
   </div>
   </div>
-  <footer class="site-footer">
-    <p><a href="index.html">Find trackdays, schools, and races near you</a></p>
-  </footer>
   </div>
 
   <dialog id="recordDialog" class="suggest-dialog" aria-labelledby="recordTitle"></dialog>

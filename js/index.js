@@ -27,6 +27,7 @@ import {
   writeToggleCodes,
 } from "./storage.js";
 import {
+  TRACK_ID_RE,
   getEventKey,
   migrateSavedEventTrackIds,
   selectedWeekdays,
@@ -38,6 +39,7 @@ import {
 import {downloadSavedEventsICS} from "./ics.js";
 import {
   createTrackMarkers,
+  focusTrackMarker,
   getGPSLocation,
   resetHome,
   setHomeIcon,
@@ -452,6 +454,26 @@ function wireStaticListeners() {
   });
 }
 
+function requestedFinderTrackId() {
+  let trackId = (new URLSearchParams(location.search).get("trackId") || "").trim().toLowerCase();
+  return TRACK_ID_RE.test(trackId) ? trackId : "";
+}
+
+function openTrack(trackKey) {
+  if (trackKey !== state.lastOpenedTrack) resetRecordForm();
+  state.lastOpenedTrack = trackKey;
+  // Cache hit when PRELOAD_ALL_LAP_RECORDS; otherwise fetches this track (see index-lap-records.js).
+  loadTrackRecords(trackKey);
+}
+
+function applyFinderTrackDeepLink() {
+  let trackId = requestedFinderTrackId();
+  if (!trackId || !state.tracks || !state.tracks[trackId]) return;
+  openTrack(trackId);
+  updateTrackPopup();
+  focusTrackMarker(trackId);
+}
+
 async function visualizeData() {
   try {
     // Lap records: PRELOAD_ALL_LAP_RECORDS in index-lap-records.js. Drop loadAllLapRecords from this
@@ -459,18 +481,14 @@ async function visualizeData() {
     await Promise.all([fetchAndNormalizeTrackdays(), loadAllLapRecords()]);
     finishLapRecordsPreload();
     createTrackMarkers({
-      onTrackOpen(trackKey) {
-        if (trackKey !== state.lastOpenedTrack) resetRecordForm();
-        state.lastOpenedTrack = trackKey;
-        // Cache hit when PRELOAD_ALL_LAP_RECORDS; otherwise fetches this track (see index-lap-records.js).
-        loadTrackRecords(trackKey);
-      },
+      onTrackOpen: openTrack,
       onPopupOpen: syncOpenPopup,
     });
     wireHomeAndRadius(refresh);
     wireFilterControls();
     alertOnMissingSavedEvents();
     resetHome(refresh);
+    applyFinderTrackDeepLink();
   } catch (error) {
     document.getElementById("eventInfoText").hidden = true;
     const spinner = document.getElementById("eventInfoSpinner");
@@ -486,5 +504,9 @@ initIndexLapRecords({updateTrackPopup});
 initIndexSuggest();
 initCalendarMonth({updateCalendar, refresh});
 wireStaticListeners();
-getGPSLocation(refresh);
+getGPSLocation((opts) => {
+  refresh(opts);
+  // GPS can arrive after the first resetHome and would otherwise steal the deep-linked view.
+  applyFinderTrackDeepLink();
+});
 visualizeData();

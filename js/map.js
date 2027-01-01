@@ -125,6 +125,16 @@ export function getGPSLocation(onRefresh) {
   navigator.geolocation?.getCurrentPosition(setGPSLocation, () => {}, {timeout: 10000});
 }
 
+export function focusTrackMarker(trackId, zoom = 10) {
+  let marker = mapMarkers[trackId];
+  let track = state.tracks && state.tracks[trackId];
+  if (!marker || !track) return false;
+  if (!map.hasLayer(marker)) marker.addTo(map);
+  map.setView([track.lat, track.lon], zoom);
+  marker.openPopup();
+  return true;
+}
+
 export function createTrackMarkers({onTrackOpen, onPopupOpen}) {
   Object.keys(state.tracks).forEach((trackName) => {
     let track = state.tracks[trackName];

@@ -149,6 +149,19 @@ function canonicalizeTrackUrl() {
   return trackId;
 }
 
+function syncFinderTrackLink() {
+  let link = document.getElementById("finder-track-link");
+  if (!link) return;
+  let trackId = trackKey();
+  if (trackId && TRACK_ID_RE.test(trackId)) {
+    link.href = "index.html?trackId=" + encodeURIComponent(trackId);
+    link.hidden = false;
+  } else {
+    link.href = "index.html";
+    link.hidden = true;
+  }
+}
+
 function fillTrackSelect() {
   let current = trackKey() || requestedTrackId();
   let keys = [...new Set([
@@ -160,6 +173,7 @@ function fillTrackSelect() {
   let options = keys.map(key => `<option value="${escapeHtml(key)}">${escapeHtml(trackLabel(key))}</option>`).join("");
   trackSelect.innerHTML = `<option value="">All tracks</option>${options}`;
   trackSelect.value = keys.includes(current) ? current : "";
+  syncFinderTrackLink();
 }
 
 function fillDependentSelects() {
@@ -549,9 +563,11 @@ async function onTrackFilterChange() {
     if (!paramsApplied) render();
     else onFilterChange({ refillDependents: true });
     syncParams();
+    syncFinderTrackLink();
     loadedTrack = requested;
   } catch (err) {
     if (trackSelect.value === requested) trackSelect.value = loadedTrack;
+    syncFinderTrackLink();
     showRefetchError(recordsErrorMessage(err));
   }
 }
@@ -852,6 +868,7 @@ async function loadPage() {
     }
     showResults();
     render();
+    syncFinderTrackLink();
     loadedTrack = trackKey();
   } finally {
     pageLoading = false;

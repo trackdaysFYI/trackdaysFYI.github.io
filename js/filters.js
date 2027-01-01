@@ -35,7 +35,7 @@ function removePastSavedEvents() {
 }
 removePastSavedEvents();
 
-const TRACK_ID_RE = /^[0-9a-f]{8}$/;
+export const TRACK_ID_RE = /^[0-9a-f]{8}$/;
 
 export function eventTrackId(td) {
   return td && td.trackId ? String(td.trackId) : "";
