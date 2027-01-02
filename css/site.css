@@ -264,19 +264,22 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
 .segmented button.on {background: var(--active);}
 .filter-bar .date-range-toggle.on {border-color: var(--accent);}
 .segmented button:not(.on) {color: var(--muted); background: transparent;}
-.segmented button::before {
+:is(.segmented button, .cal-weekday)::before {
   content: "";
-  width: .95rem;
-  height: .95rem;
-  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: .875rem;
+  height: .875rem;
+  border: 1px solid var(--muted);
   border-radius: 3px;
 }
-.segmented button.on::before {
-  background: transparent;
-  border-color: var(--accent);
-  color: var(--soft);
+:is(.segmented button.on, .cal-weekday[aria-checked="true"])::before {
+  border-color: currentColor;
+  color: var(--selected);
   content: "✓";
-  font: bold .8rem/1rem Arial, sans-serif;
+  font: bold .7rem/1 Arial, sans-serif;
 }
 .pill-count {
   background: none;

@@ -8,7 +8,7 @@ export function weekdayButtonsHtml() {
     const name = WEEKDAYS[index];
     return `<button class="cal-weekday" type="button" role="checkbox" aria-label="${name}"
       aria-checked="${state.selectedWeekdays.has(short)}" data-cal-weekday="${short}">
-      <span class="cal-weekday-check" aria-hidden="true"></span><span>${short}</span>
+      <span>${short}</span>
     </button>`;
   }).join("");
 }

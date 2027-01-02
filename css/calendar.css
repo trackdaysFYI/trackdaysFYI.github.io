@@ -12,25 +12,6 @@
   font: 700 .7rem/1.2 system-ui, sans-serif;
   text-transform: uppercase;
 }
-.cal-weekday-check {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  box-sizing: border-box;
-  width: 1em;
-  height: 1em;
-  border: 1px solid currentColor;
-  border-radius: .2em;
-}
-.cal-weekday[aria-checked="true"] .cal-weekday-check {color: var(--selected);}
-.cal-weekday[aria-checked="true"] .cal-weekday-check::after {
-  content: "";
-  width: .27em;
-  height: .5em;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-.08em) rotate(45deg);
-}
 .cal-weekday:hover {background: var(--row-hover, var(--field));}
 .cal-weekday[aria-checked="false"] {
   background: color-mix(in srgb, var(--bg) 75%, var(--line));
