@@ -11,6 +11,8 @@ import {
   parseIsoDate,
   startOfMonth,
   todayIso,
+  WEEKDAYS,
+  WEEKDAYS_SHORT,
 } from "./dates.js";
 import {escapeHtml} from "./lap-record-shared.js";
 import {getEventKey, hiddenEventNote, setCalendarRange, state} from "./filters.js";
@@ -46,8 +48,8 @@ function suppressNextMonthSwipe() {
   setTimeout(() => { calendarSuppressMonthSwipe = false; }, 0);
 }
 
-const calendarWeekdays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
-  .map((day) => `<span class="cal-weekday">${day}</span>`)
+const calendarWeekdays = WEEKDAYS_SHORT
+  .map((day, index) => `<button type="button" class="cal-weekday" data-cal-weekday="${day}" aria-label="${WEEKDAYS[index]}" aria-pressed="true">${day.slice(0, 2)}</button>`)
   .join("");
 
 const calendarMonthsMq = window.matchMedia("(max-width: 700px)");
@@ -95,7 +97,7 @@ function stepMonthCarousel(view, dir) {
 
 function mountCalendarGrid(root, bounds, horizontal) {
   if (mounted?.destroy) mounted.destroy();
-  root.innerHTML = `<div class="cal-month-grid"><div class="cal-month-weekdays" aria-hidden="true">${calendarWeekdays}</div><div class="cal-month-scroll">${calendarMonthsSkeletonHtml(bounds)}</div></div>`;
+  root.innerHTML = `<div class="cal-month-grid"><div class="cal-month-weekdays" role="group" aria-label="Filter by weekday">${calendarWeekdays}</div><div class="cal-month-scroll">${calendarMonthsSkeletonHtml(bounds)}</div></div>`;
   let grid = root.querySelector(".cal-month-grid");
   let scroll = root.querySelector(".cal-month-scroll");
   let detail = document.getElementById("calendar");
@@ -114,6 +116,7 @@ function mountCalendarGrid(root, bounds, horizontal) {
     detail,
     horizontal,
     boundsKey: `${bounds.min}|${bounds.max}`,
+    weekdayButtons: grid.querySelectorAll("[data-cal-weekday]"),
     dayButtons,
     dayDateLabels,
     sections,
@@ -125,7 +128,12 @@ function mountCalendarGrid(root, bounds, horizontal) {
 }
 
 function patchDayCells(view, byDay, maxCount) {
+  for (let button of view.weekdayButtons) {
+    button.setAttribute("aria-pressed", String(state.selectedWeekdays.has(button.dataset.calWeekday)));
+  }
   for (let [key, btn] of view.dayButtons) {
+    let excludedWeekday = !state.selectedWeekdays.has(WEEKDAYS_SHORT[dayOfWeek(key)]);
+    btn.classList.toggle("is-weekday-excluded", excludedWeekday);
     let items = byDay.get(key) || [];
     let hasEvents = items.length > 0;
     let isSaved = hasEvents && items.some((td) => state.savedEventsSet.has(getEventKey(td)));
@@ -134,7 +142,7 @@ function patchDayCells(view, byDay, maxCount) {
     if (hasEvents) btn.style.setProperty("--heat", (items.length / maxCount).toFixed(3));
     else btn.style.removeProperty("--heat");
     let countLabel = hasEvents ? `, ${items.length} ${items.length === 1 ? "event" : "events"}` : ", no events";
-    btn.setAttribute("aria-label", view.dayDateLabels.get(key) + countLabel);
+    btn.setAttribute("aria-label", view.dayDateLabels.get(key) + countLabel + (excludedWeekday ? ", weekday excluded" : ""));
   }
 }
 

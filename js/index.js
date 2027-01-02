@@ -6,6 +6,7 @@ import {
   parseUtcTimestamp,
   todayIso,
   weekdayShort,
+  WEEKDAYS_SHORT,
 } from "./dates.js";
 import {createMultiselect} from "./multiselect-dropdown.js";
 import {escapeHtml, safeHttpUrl} from "./lap-record-shared.js";
@@ -30,7 +31,6 @@ import {
   TRACK_ID_RE,
   getEventKey,
   migrateSavedEventTrackIds,
-  selectedWeekdays,
   setCalendarRange,
   state,
   updatePillCounts,
@@ -68,7 +68,6 @@ const showCarEventsButton = document.getElementById("showCarEvents");
 const showMotoEventsButton = document.getElementById("showMotoEvents");
 const showSumoEventsButton = document.getElementById("showSumoEvents");
 const orgSelectElement = document.getElementById("orgSelect");
-const daySelectElement = document.getElementById("daySelect");
 const showTracksWithoutEventsToggleElement = document.getElementById("showTracksWithoutEvents");
 const showTrackdaysToggleElement = document.getElementById("showTrackdays");
 const showSchoolsToggleElement = document.getElementById("showSchools");
@@ -78,11 +77,10 @@ const resetElement = document.getElementById("resetFilters");
 const finder = document.querySelector(".finder");
 const retryElement = document.getElementById("finderRetry");
 
-const daySelectControl = createMultiselect(daySelectElement);
 const orgSelectControl = createMultiselect(orgSelectElement);
 
 function persistWeekdays() {
-  writeStoredList(STORAGE_KEYS.weekdays, selectedWeekdays());
+  writeStoredList(STORAGE_KEYS.weekdays, state.selectedWeekdays);
 }
 
 function persistHosts() {
@@ -91,16 +89,6 @@ function persistHosts() {
     .map((org) => org.orgNickname);
   if (!deselected.length) clearStoredHostsOff();
   else writeStoredList(STORAGE_KEYS.hostsOff, deselected);
-}
-
-function applyStoredWeekdays() {
-  let stored = readStoredList(STORAGE_KEYS.weekdays);
-  if (!stored) return;
-  let selected = new Set(stored);
-  Array.from(daySelectElement.options).forEach((opt) => {
-    opt.selected = selected.has(opt.value);
-  });
-  daySelectControl.refresh();
 }
 
 function applyStoredHosts() {
@@ -324,11 +312,8 @@ function wireFilterControls() {
     },
   });
 
-  applyStoredWeekdays();
-  daySelectElement.addEventListener("change", () => {
-    persistWeekdays();
-    refresh({trackVisibility: true, popup: true, calendar: true});
-  });
+  let storedWeekdays = readStoredList(STORAGE_KEYS.weekdays);
+  state.selectedWeekdays = new Set(storedWeekdays ?? WEEKDAYS_SHORT);
 
   showTracksWithoutEventsToggleElement.addEventListener("click", () => {
     let nowEnabled = !showTracksWithoutEventsToggleElement.classList.contains("on");
@@ -370,10 +355,7 @@ function wireFilterControls() {
 
     setCalendarRange(null, null);
     resetCalendarMonth();  // updateCalendar returns to the current month
-    Array.from(daySelectElement.options).forEach((opt) => {
-      opt.selected = true;
-    });
-    daySelectControl.refresh();
+    state.selectedWeekdays = new Set(WEEKDAYS_SHORT);
     unlockHome();
     resetHome(refresh);
   });
@@ -391,6 +373,17 @@ function wireStaticListeners() {
   document.getElementById("lastSyncMessage").addEventListener("click", (event) => {
     event.preventDefault();
     toggleSyncInfo();
+  });
+
+  document.getElementById("calendar-dates").addEventListener("click", (event) => {
+    let button = event.target.closest("button[data-cal-weekday]");
+    if (!button || button.matches(":disabled")) return;
+    let weekday = button.dataset.calWeekday;
+    let days = state.selectedWeekdays;
+    if (days.has(weekday)) days.delete(weekday);
+    else days.add(weekday);
+    persistWeekdays();
+    refresh({trackVisibility: true, popup: true, calendar: true});
   });
 
   document.getElementById("calendar").addEventListener("click", (event) => {

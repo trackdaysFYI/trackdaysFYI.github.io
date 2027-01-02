@@ -1,5 +1,5 @@
 import {EVENT_TYPES, VEHICLE_TYPES} from "./config.js";
-import {todayIso} from "./dates.js";
+import {todayIso, WEEKDAYS_SHORT} from "./dates.js";
 import {loadSavedEvents, persistSavedEvents} from "./storage.js";
 
 export const INFINITE_RADIUS = 0;
@@ -14,6 +14,7 @@ export const state = {
   savedEventsSet: loadSavedEvents(),
   selectedVehicleTypes: new Set(),
   selectedEventTypes: new Set(),
+  selectedWeekdays: new Set(WEEKDAYS_SHORT),
   selectedCalendarStart: null,
   selectedCalendarEnd: null,
   searchRadius: INFINITE_RADIUS,
@@ -102,11 +103,6 @@ export function setCalendarRange(start, end) {
   }
 }
 
-export function selectedWeekdays() {
-  let daySelectElement = document.getElementById("daySelect");
-  return new Set(Array.from(daySelectElement.options).filter(option => option.selected).map(option => option.value));
-}
-
 export function trackWithinRadius(trackKey) {
   return state.searchRadius === INFINITE_RADIUS || state.tracks[trackKey].dist <= state.searchRadius;
 }
@@ -116,7 +112,7 @@ export function passesFilters(td, opts = {}) {
   if (opts.radius && !trackWithinRadius(eventTrackId(td))) return false;
   if (opts.date && !dateInRange(td.dateKey)) return false;
   if (opts.day) {
-    let days = opts.selectedDays || selectedWeekdays();
+    let days = opts.selectedDays || state.selectedWeekdays;
     if (!days.has(td.weekday)) return false;
   }
   if (opts.org && !state.orgs[td.org].dropdownSelected) return false;
@@ -126,7 +122,7 @@ export function passesFilters(td, opts = {}) {
 }
 
 export function updateTrackdaysVisibilityProperty() {
-  let selectedDays = selectedWeekdays();
+  let selectedDays = state.selectedWeekdays;
   state.trackdays.forEach((td) => {
     let withinRadius = trackWithinRadius(eventTrackId(td));
     let core = passesFilters(td, {date: true, day: true, org: true, vehicle: true, event: true, selectedDays});
@@ -142,7 +138,7 @@ export function updateTrackdaysVisibilityProperty() {
 export function hiddenEventNote(hidden) {
   // Only name a filter when it is off and one of these events is actually that kind.
   // Two reasons still read clearly. More than that collapses back to a generic line.
-  let days = selectedWeekdays();
+  let days = state.selectedWeekdays;
   let reasons = new Set();
   let addVehicle = (td, code, label) => {
     let types = [...td.vehicleType];
@@ -177,7 +173,7 @@ export function hiddenEventNote(hidden) {
 
 export function updatePillCounts() {
   if (!state.trackdays || !state.tracks) return;
-  let selectedDays = selectedWeekdays();
+  let selectedDays = state.selectedWeekdays;
   let shared = state.trackdays.filter(td => passesFilters(td, {radius: true, date: true, day: true, org: true, selectedDays}));
   let hasVehicle = (td, code) => [...td.vehicleType].includes(code);
   let hasEvent = (td, code) => [...td.eventType].includes(code);

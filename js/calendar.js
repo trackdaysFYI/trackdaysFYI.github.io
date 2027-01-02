@@ -1,13 +1,13 @@
 import {eventFullLabel, vehicleShortLabel} from "./config.js";
 import {addYears, dayOfMonth, formatMonthDay, formatMonthDayYear, todayIso} from "./dates.js";
 import {escapeHtml, safeHttpUrl} from "./lap-record-shared.js";
-import {getEventKey, passesFilters, selectedWeekdays, state} from "./filters.js";
+import {getEventKey, passesFilters, state} from "./filters.js";
 
 // Heat tint ignores the selected date range so other days keep their event color.
 export function calendarHeatByDay(bounds) {
   let byDay = new Map();
   if (!state.trackdays) return byDay;
-  let selectedDays = selectedWeekdays();
+  let selectedDays = state.selectedWeekdays;
   state.trackdays.forEach((td) => {
     if (td.dateKey < bounds.min || td.dateKey > bounds.max) return;
     let saved = state.savedEventsSet.has(getEventKey(td));
