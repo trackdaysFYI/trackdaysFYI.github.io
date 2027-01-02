@@ -1,6 +1,6 @@
 import {eventIconsHtml} from "./event-icons.js";
 import {
-  addDays, dayOfWeek, formatDayHeading, formatMonthDay, todayIso, WEEKDAYS, WEEKDAYS_SHORT,
+  addDays, dayOfWeek, formatDayHeading, formatMonthDay, WEEKDAYS, WEEKDAYS_SHORT,
 } from "./dates.js";
 import {escapeHtml} from "./lap-record-shared.js";
 import {getEventKey, state} from "./filters.js";
@@ -72,7 +72,6 @@ function updateDay(button) {
   const count = items.length;
   button.disabled = count === 0;
   cell.classList.toggle("excluded", !state.selectedWeekdays.has(WEEKDAYS_SHORT[dayOfWeek(key)]));
-  cell.classList.toggle("today", key === todayIso());
   button.setAttribute("aria-label", `${label}, ${count} events`);
   const events = compactMedia?.matches
     ? `<span class="compact-count">${count || "·"}</span>`

@@ -143,11 +143,6 @@
 #calendar-dates .cal-month-grid .cal-day.is-range-end {
   box-shadow: inset 0 0 0 2px #f5d76e;
 }
-#calendar-dates .cal-month-grid .cal-day.is-today.is-selected {box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 0 0 3.5px rgb(186 148 58 / 0.55);}
-#calendar-dates .cal-month-grid .cal-day.is-today.is-range-start,
-#calendar-dates .cal-month-grid .cal-day.is-today.is-range-end {
-  box-shadow: inset 0 0 0 2px #f5d76e, inset 0 0 0 4px rgb(186 148 58 / 0.55);
-}
 @media (max-width: 700px) {
   .cal-range-header {top: 0.35rem;}
   /* Transform carousel: avoids overflow-x (blocks vertical page scroll on mobile). */
