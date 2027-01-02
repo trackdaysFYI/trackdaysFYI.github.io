@@ -1,3 +1,4 @@
+import {eventIconsHtml} from "./event-icons.js";
 import {EVENT_TYPES, TRACKDAYS_URL, VEHICLE_TYPES, fetchJson} from "./config.js";
 import {
   formatIsoUtcDate,
@@ -77,6 +78,16 @@ const resetElement = document.getElementById("resetFilters");
 const finder = document.querySelector(".finder");
 const retryElement = document.getElementById("finderRetry");
 const calendarDates = document.getElementById("calendar-dates");
+
+const vehiclePairs = [[showCarEventsButton, "C"], [showMotoEventsButton, "M"], [showSumoEventsButton, "S"]];
+const eventPairs = [[showTrackdaysToggleElement, "T"], [showSchoolsToggleElement, "S"], [showRacesToggleElement, "R"]];
+
+for (const [pairs, field] of [[vehiclePairs, "vehicleType"], [eventPairs, "eventType"]]) {
+  for (const [button, code] of pairs) {
+    button.insertAdjacentHTML("beforeend", eventIconsHtml({[field]: code}));
+    button.lastElementChild.setAttribute("aria-hidden", "true");
+  }
+}
 
 const orgSelectControl = createMultiselect(orgSelectElement);
 const trackSelectControl = createMultiselect(trackSelectElement);
@@ -303,8 +314,6 @@ function enableAllToggles(pairs, selectedSet, storageKey, allCodes) {
 }
 
 function wireFilterControls() {
-  const vehiclePairs = [[showCarEventsButton, "C"], [showMotoEventsButton, "M"], [showSumoEventsButton, "S"]];
-  const eventPairs = [[showTrackdaysToggleElement, "T"], [showSchoolsToggleElement, "S"], [showRacesToggleElement, "R"]];
 
   applyStoredHosts();
   state.deselectedTrackIds = new Set(readStoredList(STORAGE_KEYS.tracksOff) ?? []);

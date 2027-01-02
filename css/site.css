@@ -261,6 +261,7 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
   color: var(--soft);
 }
 .segmented button {display: flex; align-items: center; font: inherit; gap: .3rem; white-space: nowrap; transition: background .12s;}
+.segmented button .event-icons {color: inherit; font-size: .875rem;}
 .segmented button.on {background: var(--active);}
 .filter-bar .date-range-toggle.on {border-color: var(--accent);}
 .segmented button:not(.on) {color: var(--muted); background: transparent;}
@@ -402,6 +403,7 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
   .toggle-row .filter-group:last-child .segmented {grid-template-columns: repeat(2, 1fr); grid-auto-flow: row;}
   .toggle-row .filter-group:first-child button {flex-direction: column; justify-content: center; height: 2.625rem; gap: .1rem; position: relative;}
   .toggle-row .filter-group:first-child .pill-count {margin: 0;}
+  .toggle-row .filter-group:first-child .event-icons {position: absolute; right: .3rem; bottom: .3rem;}
   .toggle-row .filter-group:first-child button::before {
     position: absolute;
     bottom: .3rem;
