@@ -51,6 +51,8 @@
   <link href="css/calendar.css" type="text/css" rel="stylesheet" />
   <link href="css/record-form.css" type="text/css" rel="stylesheet" />
 
+  <link href="css/calendar-grid.css" rel="stylesheet">
+  <link href="css/calendar-agenda.css" rel="stylesheet">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MG8WTWEELF"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -141,9 +143,12 @@
             </div>
           </div>
 
-          <div class="filter-group day-group" role="group" aria-labelledby="whenFilterLabel">
-            <span class="filter-label" id="whenFilterLabel">When</span>
-            <div id="calendar-dates" class="cal"></div>
+          <div class="filter-group">
+            <span class="filter-label" id="dateRangeLabel">Date range</span>
+            <div class="date-range-controls">
+              <button id="dateRangeToggle" class="btn-action date-range-toggle" type="button" aria-haspopup="dialog" aria-labelledby="dateRangeLabel dateRangeToggle">Any date</button>
+              <button id="dateRangeClear" class="btn-action" type="button" aria-label="Clear date range" hidden>Clear</button>
+            </div>
           </div>
 
           <div class="filter-group host-group">
@@ -169,14 +174,16 @@
             <button id="finderRetry" class="btn-action" type="button" hidden>Retry</button>
           </div>
         </div>
-        <div id="finderEventList" hidden>
-          <div id="calendar" class="cal cal-month-detail"></div>
-          <div class="calendar-export">
-            <button id="exportSavedEvents" class="btn-action" type="button" title="Download saved events as an ICS calendar file">Export ICS Calendar</button>
-          </div>
-        </div>
       </div>
     </div>
+    <section id="finderEventList" aria-label="Event calendar" hidden>
+      <div id="calendar" class="cal">
+        <div class="calendar-tools">
+          <button id="exportSavedEvents" class="btn-action" type="button">Export ICS Calendar</button>
+        </div>
+        <div id="calendar-dates" class="cal"></div>
+      </div>
+    </section>
     <hr>
   </main>
 
@@ -187,6 +194,15 @@
     <p><a href="records.html">Track lap records and leaderboards</a></p>
     <p>© 2023-2027 Trackdays.fyi</p>
   </footer>
+
+  <dialog id="dateRangeDialog" class="date-range-dialog" aria-labelledby="dateRangeTitle">
+    <div class="date-picker-header">
+      <h2 id="dateRangeTitle">Date range</h2>
+      <button class="btn-action" type="button" data-date-close>Done</button>
+    </div>
+    <p data-date-status role="status"></p>
+    <div class="date-picker-months" data-date-months tabindex="0" role="group" aria-label="Scrollable months"></div>
+  </dialog>
 
   <dialog id="suggestDialog" class="suggest-dialog" aria-labelledby="suggestTitle">
     <form id="suggest-form" class="rec-form" autocomplete="off" novalidate>

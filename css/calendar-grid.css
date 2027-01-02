@@ -1,0 +1,121 @@
+@media (min-width: 62rem) {
+  .finder {align-items: stretch;}
+  .filter-bar {justify-content: space-between;}
+  .finder-results, .finder-map {display: grid; min-width: 0;}
+}
+
+#calendar {margin-top: 1rem;}
+.calendar-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem;
+  padding-block: .5rem;
+}
+#calendar .btn-action {font-size: .8rem; padding: .35rem .7rem; border-radius: 5px;}
+#calendar-dates {border: 1px solid var(--line); border-radius: 6px; overflow: hidden;}
+.weekday-headings, .week {display: grid; grid-template-columns: var(--weekday-columns, repeat(7, minmax(0, 1fr))); gap: 1px;}
+.weekday-headings, .month-scroll {scrollbar-gutter: stable; scrollbar-width: thin;}
+.weekday-headings {background: var(--field); overflow: hidden;}
+.weekday-headings .cal-weekday {padding: .65rem 0; font-size: .8rem; letter-spacing: .04em; border-radius: 0; overflow: hidden; text-overflow: ellipsis;}
+.month-scroll {overflow-y: auto; max-height: 70vh; overflow-anchor: none; user-select: none;}
+.week {background: color-mix(in srgb, var(--line) 60%, var(--bg)); border-bottom: 1px solid var(--line);}
+.week[hidden] {display: none;}
+.calendar-empty {margin: 0; padding: 1rem; color: var(--muted); text-align: center;}
+.date-cell {position: relative; min-width: 0; background: var(--bg); display: flex; flex-direction: column;}
+.date-select {
+  width: 100%;
+  flex: 1;
+  min-height: 6.85rem;
+  padding: .4rem;
+  display: flex;
+  flex-direction: column;
+  gap: .16rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--soft);
+  font: inherit;
+  text-align: left;
+}
+.number {align-self: flex-start; font-size: .85rem; line-height: 1.45rem; font-weight: 700; white-space: nowrap;}
+.today .number {box-shadow: 0 0 0 1px var(--line); border-radius: 4px;}
+.date-select:hover {background: var(--field);}
+.date-select[aria-expanded="true"] {background: var(--accent-glow); box-shadow: inset 0 0 0 2px var(--selected);}
+.excluded .number {opacity: .55;}
+.date-cell:hover .date-select {opacity: 1;}
+.date-select:focus-visible {outline: 2px solid var(--selected); outline-offset: -2px;}
+.short-event {
+  box-sizing: border-box;
+  display: flex;
+  align-items: baseline;
+  gap: .32rem;
+  width: 100%;
+  background: color-mix(in srgb, var(--accent) 20%, var(--field));
+  border-left: 2px solid var(--accent);
+  padding: .12rem .28rem;
+  border-radius: 3px;
+  font-size: .75rem;
+  line-height: 1.1rem;
+}
+.short-event b, .short-event span {overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.short-event b {flex: 0 1 auto; max-width: 75%;}
+.short-event span {flex: 1; color: var(--muted);}
+.short-event.saved {border-color: #e0b000;}
+.date-cell:has(.day-details) {box-shadow: inset 0 -3px var(--selected); cursor: pointer;}
+.expanded .date-cell:has(.day-details) .date-select {flex: none; min-height: 0;}
+.expanded .date-cell:has(.day-details) .short-event {display: none;}
+#calendar .day-details {margin: 0 .35rem .5rem; border-radius: 4px;}
+@media (prefers-reduced-motion: no-preference) {
+  .day-details.is-opening {animation: day-details-fade-in 280ms ease-out;}
+  @keyframes day-details-fade-in {
+    from {opacity: .35;}
+    to {opacity: 1;}
+  }
+}
+#calendar .day-details .cal-event-main {display: flex; flex-direction: column; gap: .15rem; padding: .4rem .5rem;}
+#calendar .day-details :is(.cal-event-meta, .cal-event-title) {white-space: normal; overflow-wrap: anywhere; font-size: .8rem;}
+#calendar .day-details .cal-event-short {display: none;}
+#calendar .day-details .cal-event-full {display: inline;}
+#calendar .day-details .cal-event-side {display: flex; font-size: .78rem;}
+#calendar .cal-event-open {
+  align-self: center;
+  flex: none;
+  color: var(--selected);
+  margin-inline: .25rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#calendar .cal-event-open:focus-visible {outline: 2px solid var(--selected); outline-offset: 2px;}
+
+.date-range-controls {display: flex; gap: .35rem;}
+.filter-bar .date-range-toggle {flex: 1; min-width: 0; height: auto; min-height: 2rem; text-align: left;}
+.date-range-dialog {
+  width: min(23rem, calc(100% - 1.5rem));
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--soft);
+}
+.date-range-dialog::backdrop {background: #0008;}
+.date-picker-header {display: flex; align-items: center; justify-content: space-between; gap: .5rem;}
+.date-picker-header h2 {font-size: 1rem; margin: 0;}
+.date-range-dialog p {font-size: .85rem; color: var(--muted); margin: .45rem 0;}
+.date-picker-months {max-height: min(60dvh, 28rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;}
+.date-picker-months h3 {margin: .4rem 0; font-size: .9rem;}
+.date-range-dialog .btn-action {padding: .3rem .6rem; min-height: 2.25rem; border-radius: 5px;}
+.date-picker-grid {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; margin-block: .5rem;}
+.date-picker-weekday {color: var(--muted); text-align: center; font-size: .72rem;}
+.date-picker-day {
+  min-height: 2.45rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--field);
+  color: var(--soft);
+  font: inherit;
+}
+.date-picker-day[aria-pressed="true"] {background: var(--accent-glow); border-color: var(--selected);}
+.date-picker-day:hover:not(:disabled) {border-color: var(--selected);}
+.date-range-dialog button:disabled {opacity: .4;}
+.date-range-dialog button:focus-visible {outline: 2px solid var(--selected); outline-offset: 1px;}

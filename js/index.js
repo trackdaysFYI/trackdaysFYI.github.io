@@ -31,7 +31,6 @@ import {
   TRACK_ID_RE,
   getEventKey,
   migrateSavedEventTrackIds,
-  setCalendarRange,
   state,
   updatePillCounts,
   updateTrackdaysVisibilityProperty,
@@ -58,11 +57,11 @@ import {
   setRecordsOpen,
 } from "./index-lap-records.js";
 import {initIndexSuggest, reportMissingEvent} from "./index-suggest.js";
+import {wireDateRangePicker, renderDateRangeFilter} from "./date-range-picker.js";
 import {
-  initCalendarMonth,
   renderCalendarView,
   resetCalendarMonth,
-} from "./calendar-month.js";
+} from "./calendar-agenda.js";
 
 const showCarEventsButton = document.getElementById("showCarEvents");
 const showMotoEventsButton = document.getElementById("showMotoEvents");
@@ -103,6 +102,7 @@ function applyStoredHosts() {
 
 function updateCalendar() {
   // trackdays should be sorted by distance before this
+  renderDateRangeFilter();
   renderCalendarView();
   updatePillCounts();
 }
@@ -128,8 +128,15 @@ function refresh({trackVisibility = false, popup = false, calendar = false, drop
   if (dropdown) updateDropdown();
 }
 
-function clearCalendarDateFilter() {
-  setCalendarRange(null, null);
+function resetDateFilters() {
+  state.dateFilterStart = null;
+  state.dateFilterEnd = null;
+}
+
+function updateDateFilter(start, end) {
+  state.dateFilterStart = start;
+  state.dateFilterEnd = end;
+  resetCalendarMonth();
   refresh({trackVisibility: true, popup: true, calendar: true});
 }
 
@@ -353,8 +360,8 @@ function wireFilterControls() {
     setFilterToggle(showTracksWithoutEventsToggleElement, true);
     showAllTrackMarkers();
 
-    setCalendarRange(null, null);
-    resetCalendarMonth();  // updateCalendar returns to the current month
+    resetDateFilters();
+    resetCalendarMonth();
     state.selectedWeekdays = new Set(WEEKDAYS_SHORT);
     unlockHome();
     resetHome(refresh);
@@ -362,12 +369,18 @@ function wireFilterControls() {
 }
 
 function wireStaticListeners() {
+  wireDateRangePicker(updateDateFilter);
+
   wirePopupActions({
     onSaveEvent: onEventSaveToggle,
     onMissingEvent: reportMissingEvent,
     onRecordsTab: setRecordsOpen,
     onAddRecord: openRecordForm,
-    onClearDateRange: clearCalendarDateFilter,
+    onClearDateRange: () => {
+      resetDateFilters();
+      resetCalendarMonth();
+      refresh({trackVisibility: true, popup: true, calendar: true});
+    },
   });
 
   document.getElementById("lastSyncMessage").addEventListener("click", (event) => {
@@ -387,10 +400,6 @@ function wireStaticListeners() {
   });
 
   document.getElementById("calendar").addEventListener("click", (event) => {
-    if (event.target.closest("[data-cal-clear-range]")) {
-      clearCalendarDateFilter();
-      return;
-    }
     let star = event.target.closest(".event-save-star");
     if (!star) return;
     event.preventDefault();
@@ -460,7 +469,6 @@ async function visualizeData() {
 
 initIndexLapRecords({updateTrackPopup});
 initIndexSuggest();
-initCalendarMonth({updateCalendar, refresh});
 wireStaticListeners();
 retryElement.addEventListener("click", visualizeData);
 getGPSLocation((opts) => {

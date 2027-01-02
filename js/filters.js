@@ -15,8 +15,8 @@ export const state = {
   selectedVehicleTypes: new Set(),
   selectedEventTypes: new Set(),
   selectedWeekdays: new Set(WEEKDAYS_SHORT),
-  selectedCalendarStart: null,
-  selectedCalendarEnd: null,
+  dateFilterStart: null,
+  dateFilterEnd: null,
   searchRadius: INFINITE_RADIUS,
   lastOpenedTrack: undefined,
 };
@@ -86,21 +86,9 @@ export function migrateSavedEventTrackIds(tracks) {
 }
 
 export function dateInRange(dateKey) {
-  if (!state.selectedCalendarStart || !state.selectedCalendarEnd) return true;
-  return dateKey >= state.selectedCalendarStart && dateKey <= state.selectedCalendarEnd;
-}
-
-export function setCalendarRange(start, end) {
-  if (!start || !end) {
-    state.selectedCalendarStart = null;
-    state.selectedCalendarEnd = null;
-  } else if (start <= end) {
-    state.selectedCalendarStart = start;
-    state.selectedCalendarEnd = end;
-  } else {
-    state.selectedCalendarStart = end;
-    state.selectedCalendarEnd = start;
-  }
+  if (state.dateFilterStart && dateKey < state.dateFilterStart) return false;
+  if (state.dateFilterEnd && dateKey > state.dateFilterEnd) return false;
+  return true;
 }
 
 export function trackWithinRadius(trackKey) {

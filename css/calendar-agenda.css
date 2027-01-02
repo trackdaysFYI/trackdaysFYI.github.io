@@ -1,0 +1,57 @@
+@media (width < 62rem) {
+  #calendar {margin-top: .5rem;}
+  #calendar .calendar-tools {justify-content: flex-start; flex-wrap: wrap;}
+  #calendar .btn-action {min-height: 2.5rem;}
+  .agenda-period {font-size: .95rem; margin: 0; padding: .5rem; text-align: center;}
+  .agenda-date:disabled {opacity: .38;}
+  .agenda-strip {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; padding-inline: .35rem;}
+  .agenda-strip .cal-weekday {height: 2.1rem;}
+  .agenda-scroll {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 18px) / 7);
+    gap: 3px;
+    margin-inline: .35rem;
+    padding-block: .25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .agenda-scroll::-webkit-scrollbar {display: none;}
+  @media (any-pointer: fine) {
+    .agenda-scroll, .agenda-scroll .agenda-date {cursor: grab;}
+    .agenda-scroll.is-dragging, .agenda-scroll.is-dragging .agenda-date {cursor: grabbing;}
+  }
+  .agenda-date {
+    display: grid;
+    justify-items: center;
+    gap: .1rem;
+    min-height: 3.15rem;
+    padding-inline: 0;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--field);
+    color: var(--soft);
+    font: inherit;
+  }
+  .agenda-date span {font-size: .75rem; color: var(--muted);}
+  .agenda-date strong {font-size: clamp(.65rem, 2.9vw, .85rem); white-space: nowrap;}
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.agenda-date, .agenda-day).is-opening {animation: day-details-fade-in 190ms ease-out;}
+  }
+  .agenda-date[aria-expanded="true"] {
+    background: var(--accent-glow);
+    border-color: var(--selected);
+    color: var(--selected);
+  }
+  .agenda-day {margin: 0 .5rem .65rem;}
+  .agenda-day h3 {margin: .35rem 0; font-size: .9rem;}
+  #calendar .agenda-day .cal-event-main {display: flex; flex-direction: column; gap: .2rem;}
+  #calendar .agenda-day .cal-event-title, #calendar .agenda-day .cal-event-meta {white-space: normal; overflow-wrap: anywhere;}
+  #calendar .agenda-day .cal-event-side {display: flex; flex-wrap: wrap; font-size: .75rem;}
+  #calendar .agenda-day:not(.is-expanded) :is(.cal-event-full, .cal-event-meta) {display: none;}
+  #calendar .agenda-day:not(.is-expanded) .cal-event-short,
+  #calendar .agenda-day.is-expanded .cal-event-full {display: inline;}
+  #calendar .agenda-day.is-expanded .cal-event-short {display: none;}
+  #calendar .agenda-day .cal-event-open {display: inline-flex; align-items: center; gap: .2rem;}
+}

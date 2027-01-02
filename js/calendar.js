@@ -1,9 +1,8 @@
 import {eventFullLabel, vehicleShortLabel} from "./config.js";
-import {addYears, dayOfMonth, formatMonthDay, formatMonthDayYear, todayIso} from "./dates.js";
+import {addYears, todayIso} from "./dates.js";
 import {escapeHtml, safeHttpUrl} from "./lap-record-shared.js";
 import {getEventKey, passesFilters, state} from "./filters.js";
 
-// Heat tint ignores the selected date range so other days keep their event color.
 export function calendarHeatByDay(bounds) {
   let byDay = new Map();
   if (!state.trackdays) return byDay;
@@ -19,32 +18,15 @@ export function calendarHeatByDay(bounds) {
   return byDay;
 }
 
-export function activeCalendarRange() {
-  if (!state.selectedCalendarStart || !state.selectedCalendarEnd) return null;
-  return {start: state.selectedCalendarStart, end: state.selectedCalendarEnd};
-}
-
-export function selectableDateBounds() {
+export function selectableDateBounds({includeFilter = true} = {}) {
   let min = todayIso();
-  return {min, max: addYears(min, 1)};
+  let max = addYears(min, 1);
+  if (includeFilter && state.dateFilterStart > min) min = state.dateFilterStart;
+  if (includeFilter && state.dateFilterEnd && state.dateFilterEnd < max) max = state.dateFilterEnd;
+  return {min, max};
 }
 
-export function dateRangeButtonLabel(monthFmt = "MMM") {
-  let startKey = state.selectedCalendarStart;
-  let endKey = state.selectedCalendarEnd;
-  if (!startKey || !endKey) return "";
-  let longMonth = monthFmt === "MMMM";
-  if (startKey === endKey) return formatMonthDay(startKey, {longMonth});
-  if (startKey.slice(0, 4) !== endKey.slice(0, 4)) {
-    return `${formatMonthDayYear(startKey, {longMonth})} - ${formatMonthDayYear(endKey, {longMonth})}`;
-  }
-  if (startKey.slice(0, 7) === endKey.slice(0, 7)) {
-    return `${formatMonthDay(startKey, {longMonth})} - ${dayOfMonth(endKey)}`;
-  }
-  return `${formatMonthDay(startKey, {longMonth})} - ${formatMonthDay(endKey, {longMonth})}`;
-}
-
-export function eventRowHtml(td) {
+export function eventRowHtml(td, {separateLink = false} = {}) {
   let track = state.tracks[td.trackId];
   let eventKey = getEventKey(td);
   let saved = state.savedEventsSet.has(eventKey);
@@ -71,10 +53,13 @@ export function eventRowHtml(td) {
   let titleAttr = fullTitleText !== (showOrg ? `${shortTrack} ${shortHost}` : shortTrack) ? ` title="${escapeHtml(fullTitleText)}"` : "";
   let inner = `<span class="cal-event-title allowSelect"${titleAttr}><span class="cal-event-full">${titleInner(fullTrack, fullHost)}</span><span class="cal-event-short">${titleInner(shortTrack, shortHost)}</span></span>${side}${metaHtml}`;
   let url = safeHttpUrl(td.url);
-  let main = url
+  let main = url && !separateLink
     ? `<a class="cal-event-main" href="${escapeHtml(url)}" target="_blank" rel="noopener">${inner}</a>`
     : `<div class="cal-event-main">${inner}</div>`;
-  return `<div class="cal-event event-item${saved ? " is-saved" : ""}">${main}${saveStarHtml(eventKey, saved)}</div>`;
+  let open = url && separateLink
+    ? `<a class="cal-event-open btn-action" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="Open event for ${escapeHtml(fullTitleText)}">Open <span aria-hidden="true">↗</span></a>`
+    : "";
+  return `<div class="cal-event event-item${saved ? " is-saved" : ""}">${main}${open}${saveStarHtml(eventKey, saved)}</div>`;
 }
 
 export function saveStarHtml(key, saved, {popupAction = false} = {}) {
