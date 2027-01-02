@@ -14,22 +14,25 @@ let anchor;
 
 export function renderDateRangeFilter() {
   const {dateFilterStart: start, dateFilterEnd: end} = state;
-  clear.hidden = !start && !end;
+  const hasRange = Boolean(start || end);
+  trigger.classList.toggle("on", hasRange);
+  clear.hidden = !hasRange;
   if (!start) trigger.textContent = "Any date";
   else if (!end) trigger.textContent = `From ${formatMonthDayYear(start)}`;
-  else if (start === end) trigger.textContent = formatMonthDayYear(start);
-  else trigger.textContent = `${start.slice(0, 4) === end.slice(0, 4) ? formatMonthDay(start) : formatMonthDayYear(start)} – ${formatMonthDayYear(end)}`;
+  else if (start === end) trigger.textContent = formatMonthDay(start);
+  else {
+    const formatDate = start.slice(0, 4) === end.slice(0, 4) ? formatMonthDay : formatMonthDayYear;
+    trigger.textContent = `${formatDate(start)} – ${formatDate(end)}`;
+  }
 }
 
 function monthHtml(month, {min, max}) {
-  const {dateFilterStart: start, dateFilterEnd: end} = state;
   const cells = WEEKDAYS_SHORT.map(day => `<span class="date-picker-weekday">${day}</span>`);
   const last = endOfMonth(month);
   for (let date = month; date <= last; date = addDays(date, 1)) {
-    const selected = Boolean(start && date >= start && date <= (end ?? start));
     const column = dayOfWeek(date) + 1;
     cells.push(`<button type="button" class="date-picker-day" style="grid-column:${column}"
-      data-picker-date="${date}" aria-label="${formatDayHeading(date)}" aria-pressed="${selected}"
+      data-picker-date="${date}" aria-label="${formatDayHeading(date)}" aria-pressed="false"
       ${date < min || date > max ? "disabled" : ""}>${dayOfMonth(date)}</button>`);
   }
   return `<section data-picker-month="${month}"><h3>${formatMonthYear(monthKeyOf(month))}</h3>
@@ -92,7 +95,6 @@ export function wireDateRangePicker(applyRange) {
     if (!anchor) {
       anchor = date;
       status.textContent = `Start ${formatMonthDay(date)}. Choose the end date.`;
-      for (const day of months.querySelectorAll('[aria-pressed="true"]')) day.setAttribute("aria-pressed", "false");
       button.setAttribute("aria-pressed", "true");
     } else {
       applyRange(...[anchor, date].sort());

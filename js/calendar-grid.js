@@ -71,6 +71,7 @@ function updateDay(button) {
   const cell = button.parentElement;
   const label = formatDayHeading(key);
   const count = items.length;
+  button.disabled = count === 0;
   cell.classList.toggle("excluded", !state.selectedWeekdays.has(WEEKDAYS_SHORT[dayOfWeek(key)]));
   cell.classList.toggle("today", key === todayIso());
   button.setAttribute("aria-label", `${label}, ${count} events`);
@@ -78,7 +79,7 @@ function updateDay(button) {
     ? `<span class="compact-count">${count || "·"}</span>`
     : items.map(compactEvent).join("");
   button.innerHTML = `<span class="number">${formatMonthDay(key)}</span>${events}`;
-  if (count || compactMedia?.matches) button.setAttribute("aria-expanded", "false");
+  if (count) button.setAttribute("aria-expanded", "false");
   else button.removeAttribute("aria-expanded");
 }
 
@@ -93,7 +94,7 @@ function showDetails(expanded) {
   }
   const items = eventsByDay.get(expanded);
   const compact = compactMedia?.matches;
-  if (!expanded || (!compact && !items?.length)) {
+  if (!items?.length) {
     root.style.removeProperty("--weekday-columns");
     return;
   }
@@ -108,9 +109,7 @@ function showDetails(expanded) {
   }
   button.setAttribute("aria-expanded", "true");
   const heading = compact ? `<h3>${formatDayHeading(expanded)}</h3>` : "";
-  const rows = items?.length
-    ? items.map(item => eventRowHtml(item, {separateLink: true})).join("")
-    : '<p class="calendar-empty">No events on this date.</p>';
+  const rows = items.map(item => eventRowHtml(item, {separateLink: true})).join("");
   const opening = previousDate === expanded ? "" : " is-opening";
   const details = `<div class="day-details cal-list${opening}" data-detail-date="${expanded}">${heading}${rows}</div>`;
   if (compact) week.insertAdjacentHTML("beforeend", details);
@@ -150,7 +149,7 @@ root.addEventListener("click", event => {
   if (event.target.closest("a, .event-save-star")) return;
   const date = event.target.closest("[data-cal-day]");
   if (date) {
-    toggleDate(date.dataset.calDay);
+    if (!date.disabled) toggleDate(date.dataset.calDay);
     return;
   }
   const previewDate = event.target.closest(".day-details")?.dataset.detailDate;

@@ -262,6 +262,7 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
 }
 .segmented button {display: flex; align-items: center; font: inherit; gap: .3rem; white-space: nowrap; transition: background .12s;}
 .segmented button.on {background: var(--active);}
+.filter-bar .date-range-toggle.on {border-color: var(--accent);}
 .segmented button:not(.on) {color: var(--muted); background: transparent;}
 .segmented button::before {
   content: "";
@@ -353,16 +354,6 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
 #map .leaflet-control-zoom a {color: #162634; width: 36px; height: 36px; line-height: 36px;}
 #map .leaflet-control-zoom .leaflet-disabled {color: #999;}
 [data-theme="light"] .on .pill-count {color: var(--muted);}
-[data-theme="light"] .multiselect-dropdown-list-wrapper {
-  background: var(--field);
-  box-shadow: 0 12px 32px rgb(24 46 67 / 0.18);
-}
-[data-theme="light"] .multiselect-dropdown-search {
-  background: var(--bg);
-  color: var(--soft);
-}
-[data-theme="light"] .multiselect-dropdown-list label:hover {background: var(--row-hover);}
-[data-theme="light"] .multiselect-dropdown-all-selector {border-bottom-color: var(--line);}
 [data-theme="light"] .site-ad {background: #253238;}
 
 @media (min-width: 62rem) {
