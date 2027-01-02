@@ -29,13 +29,13 @@ export function foldICSLine(line) {
   return folded;
 }
 
-export function downloadSavedEventsICS() {
+export function downloadEventsICS({includeMatching = false} = {}) {
   if (!state.trackdays) return;
-  let savedEvents = state.trackdays
-    .filter(td => state.savedEventsSet.has(getEventKey(td)))
+  let events = state.trackdays
+    .filter(td => (includeMatching && td.visibilityCalendar) || state.savedEventsSet.has(getEventKey(td)))
     .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
-  if (savedEvents.length === 0) {
-    alert("No saved events to export.\nStar events to save them.");
+  if (events.length === 0) {
+    alert(includeMatching ? "No matching or saved events to export." : "No saved events to export.\nStar events to save them.");
     return;
   }
 
@@ -43,12 +43,12 @@ export function downloadSavedEventsICS() {
   let lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Trackdays.fyi//Saved Events//EN",
+    "PRODID:-//Trackdays.fyi//Event Calendar//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
   ];
 
-  savedEvents.forEach((td) => {
+  events.forEach((td) => {
     let startDate = compactIso(td.dateKey);
     let endDate = compactIso(addDays(td.dateKey, 1));
     let track = state.tracks[td.trackId];
@@ -82,6 +82,5 @@ export function downloadSavedEventsICS() {
   lines.push("END:VCALENDAR");
 
   let icsBlob = new Blob([lines.map(foldICSLine).join("\r\n")], {type: "text/calendar;charset=utf-8"});
-  let fileName = `trackdaysFYI-saved-events-${compactIso(todayIso())}.ics`;
-  downloadBlob(icsBlob, fileName);
+  downloadBlob(icsBlob, `trackdaysFYI-events-${compactIso(todayIso())}.ics`);
 }

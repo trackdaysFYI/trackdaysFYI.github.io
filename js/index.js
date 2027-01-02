@@ -35,7 +35,7 @@ import {
   updatePillCounts,
   updateTrackdaysVisibilityProperty,
 } from "./filters.js";
-import {downloadSavedEventsICS} from "./ics.js";
+import {downloadEventsICS} from "./ics.js";
 import {
   createTrackMarkers,
   focusTrackMarker,
@@ -334,7 +334,20 @@ function wireFilterControls() {
     loadShowEmptyTracks(showTracksWithoutEventsToggleElement.classList.contains("on"))
   );
 
-  exportSavedEventsElement.addEventListener("click", downloadSavedEventsICS);
+  const exportDialog = document.getElementById("calendarExportDialog");
+  exportSavedEventsElement.addEventListener("click", () => {
+    if (!state.trackdays?.some(td => state.savedEventsSet.has(getEventKey(td)))) {
+      downloadEventsICS({includeMatching: true});
+      return;
+    }
+    exportDialog.returnValue = "";
+    exportDialog.showModal();
+  });
+  exportDialog.addEventListener("close", () => {
+    if (exportDialog.returnValue === "matching" || exportDialog.returnValue === "saved") {
+      downloadEventsICS({includeMatching: exportDialog.returnValue === "matching"});
+    }
+  });
 
   resetElement.addEventListener("click", () => {
     let savedEventsPrompt = [...state.savedEventsSet].sort((a, b) => {

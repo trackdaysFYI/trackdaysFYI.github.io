@@ -13,7 +13,7 @@
 .date-select {
   width: 100%;
   flex: 1;
-  min-height: 5rem;
+  min-height: 5.5rem;
   padding: .4rem;
   display: flex;
   flex-direction: column;
@@ -78,7 +78,7 @@
 
 .date-range-controls {display: flex; gap: .35rem;}
 .filter-bar .date-range-toggle {flex: 1; min-width: 0; height: auto; min-height: 2rem; text-align: center;}
-.date-range-dialog {
+.finder-dialog {
   width: min(23rem, calc(100% - 1.5rem));
   padding: .85rem;
   border: 1px solid var(--line);
@@ -86,9 +86,11 @@
   background: var(--bg);
   color: var(--soft);
 }
-.date-range-dialog::backdrop {background: #0008;}
-.date-range-dialog h2 {font-size: 1rem; margin: 0;}
-.date-range-dialog p {font-size: .85rem; color: var(--muted); margin: .45rem 0;}
+.finder-dialog::backdrop {background: #0008;}
+.finder-dialog h2 {font-size: 1rem; margin: 0;}
+.finder-dialog p {font-size: .85rem; color: var(--muted); margin: .45rem 0;}
+.calendar-export-options {display: grid; gap: .4rem; margin-top: .75rem;}
+.calendar-export-options button {min-height: 2.25rem; border-radius: 6px;}
 .date-picker-months {max-height: min(60dvh, 28rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;}
 .date-picker-months h3 {margin: .4rem 0; font-size: .9rem;}
 .date-picker-grid {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; margin-block: .5rem;}
