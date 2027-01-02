@@ -63,7 +63,7 @@ export function updateTrackIcons(updateTrackVisibility) {
     let showEmpty = document.getElementById("showTracksWithoutEvents").classList.contains("on");
     allTracks.forEach(track => {
       let matchingVehicleType = [...state.tracks[track].vehicleType].some(t => state.selectedVehicleTypes.has(t));
-      let show = tracksWithEvents.has(track) || (showEmpty && matchingVehicleType && !state.deselectedTrackIds.has(track));
+      let show = tracksWithEvents.has(track) || (showEmpty && matchingVehicleType);
       show ? mapMarkers[track].addTo(map) : mapMarkers[track].remove();
     });
   }
@@ -78,7 +78,7 @@ export function updateTrackIcons(updateTrackVisibility) {
     let withinRadius = (state.searchRadius === INFINITE_RADIUS || state.tracks[track].dist <= state.searchRadius);
     let containsSavedEvent = tracksWithSavedEvents.has(track);
     let opacityMultiplier = tracksWithEvents.has(track) ? 1.0 : 0.35;
-    let inside = withinRadius || containsSavedEvent;
+    let inside = !state.deselectedTrackIds.has(track) && (withinRadius || containsSavedEvent);
     let icon = inside ? trackIconCheckered : trackIconRed;
     let opacity = (inside ? 0.8 : 0.6) * opacityMultiplier;
     let marker = mapMarkers[track];

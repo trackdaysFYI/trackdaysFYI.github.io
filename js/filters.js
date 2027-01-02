@@ -115,13 +115,13 @@ export function updateTrackdaysVisibilityProperty() {
   let selectedDays = state.selectedWeekdays;
   state.trackdays.forEach((td) => {
     let withinRadius = trackWithinRadius(eventTrackId(td));
-    let core = passesFilters(td, {date: true, day: true, org: true, track: true, vehicle: true, event: true, selectedDays});
+    let core = passesFilters(td, {date: true, day: true, org: true, vehicle: true, event: true, selectedDays});
     let isSaved = state.savedEventsSet.has(getEventKey(td));
-    // Saved events skip most filters, but still respect the selected date range.
+    // Saved events skip track selection but still respect the date range.
     let savedVisible = isSaved && dateInRange(td.dateKey);
     td.visibilityDropdown = passesFilters(td, {radius: true, vehicle: true, event: true});
     td.visibilityMap = savedVisible || core;
-    td.visibilityCalendar = savedVisible || (core && withinRadius);
+    td.visibilityCalendar = savedVisible || (core && withinRadius && !state.deselectedTrackIds.has(eventTrackId(td)));
   });
 }
 
@@ -146,7 +146,6 @@ export function hiddenEventNote(hidden) {
     if (!dateInRange(td.dateKey)) reasons.add("date");
     if (!days.has(td.weekday)) reasons.add("weekday");
     if (state.orgs[td.org] && !state.orgs[td.org].dropdownSelected) reasons.add("host");
-    if (state.deselectedTrackIds.has(eventTrackId(td))) reasons.add("track");
   });
   let n = hidden.length;
   let noun = n === 1 ? "event" : "events";
@@ -156,7 +155,6 @@ export function hiddenEventNote(hidden) {
     "date",
     "weekday",
     "host",
-    "track",
   ].filter(label => reasons.has(label));
   if (ordered.length === 1) return `${n} ${ordered[0]} ${noun} filtered`;
   if (ordered.length === 2) return `${n} ${ordered[0]} and ${ordered[1]} ${noun} filtered`;
