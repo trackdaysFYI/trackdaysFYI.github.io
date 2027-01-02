@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   hostsOff: "trackdaysFYI:userHostsOff",
   travelRadius: "trackdaysFYI:travelRadius",
   homeLocation: "trackdaysFYI:homeLocation",
+  gpsLocation: "trackdaysFYI:gpsLocation",
   headerAdClosed: "headerAdClosed",
 };
 
@@ -47,14 +48,30 @@ export function clearSavedEvents() {
   localStorage.removeItem(STORAGE_KEYS.savedEvents);
 }
 
-export function loadHomeLocation() {
-  let stored = readStoredList(STORAGE_KEYS.homeLocation);
+function loadLocation(key) {
+  let stored = readStoredList(key);
   if (!stored || stored.length !== 2) return null;
   let lat = Number(stored[0]);
   let lng = Number(stored[1]);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
   if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
   return [lat, lng];
+}
+
+export function loadHomeLocation() {
+  return loadLocation(STORAGE_KEYS.homeLocation);
+}
+
+export function loadGPSLocation() {
+  return loadLocation(STORAGE_KEYS.gpsLocation);
+}
+
+export function persistGPSLocation(location) {
+  try {
+    writeStoredList(STORAGE_KEYS.gpsLocation, location);
+  } catch {
+    // The current page can still use the GPS fix if storage is unavailable.
+  }
 }
 
 export function persistHomeLocation(latlng) {

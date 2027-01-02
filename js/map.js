@@ -1,8 +1,10 @@
 import {INFINITE_RADIUS, RADIUS_VALUES, eventTrackId, getEventKey, state} from "./filters.js";
-import {loadHomeLocation, loadRadiusIndex, persistHomeLocation, persistRadius} from "./storage.js";
+import {
+  loadGPSLocation, loadHomeLocation, loadRadiusIndex, persistGPSLocation, persistHomeLocation, persistRadius,
+} from "./storage.js";
 
-let locationDefault = [39.50, -98.35];  // Central US or GPS location
-let isGPSLocation = false;
+let gpsLocation = loadGPSLocation();
+const locationDefault = [39.50, -98.35];  // Central US
 let homeLocked = false;  // user moved the home pin or the travel radius
 
 const homeImgMoto = `<svg xmlns="http://www.w3.org/2000/svg" fill="#ff0000" viewBox="0 0 64 64"><path d="M53 44a9 9 0 0 0-7 3l-1-1h1v-1l13-6a4 4 0 0 0-1-2c2-2 2-5 2-5v-2h-2l-6 1-3 1-1-3s-6-6-12-8c2-1 2-3 2-7 0-6-5-12-12-12a12 12 0 0 0-13 14c-1 0 1 6 3 6 2 5 4 6 6 6l4-1v4l-2 1-1-2h-1c-5 0-9 2-12 6l-2 4 1 2 2 1a10 10 0 0 0-6 2h1a9 9 0 0 0 5 17c4 0 8-3 9-6a3 3 0 0 0 3 3l19-3h1v-2a9 9 0 0 0 0-1 15 15 0 0 1 0-1 9 9 0 0 0 0 1c0 5 4 9 10 9s9-4 9-9-4-9-9-9m-8-5c4-3 1-5 8-7h5s0 4-3 5c-7 4-12 4-12 4l2-2m-7 5a4 4 0 0 1 1 2l-2 2 1-4M25 25l-3 1c-2 0-3-2-4-4l10-6 2-2-2-2-2 1-11 2a8 8 0 0 1 0-1c0-5 5-10 11-10s10 5 10 10 0 5-7 9a255 255 0 0 0-4 2m-1 12 1-1 6-2a2 2 0 0 0 0-2v-2l4 4h-1l-4 1-2 1-2 2v1a70 70 0 0 0-2-1v-1m10-1-1 4h-2a45 45 0 0 0-3-1v-1l1-1 5-1m-14-3a1 1 0 0 1 2 0v2c1 2 1 2-2 3h-1l-1-1c-1-2 0-3 1-3l1-1m-4 20h2a6 6 0 0 1-1 3l-1-1a5 5 0 0 1-1 1h2a7 7 0 0 1-2 2l-1-2a5 5 0 0 1-1 1l1 2a7 7 0 0 1-2 0v-2h-1v2a7 7 0 0 1-2 0l1-2a5 5 0 0 1-1-1l-1 2a7 7 0 0 1-2-2h2a5 5 0 0 1-1-1l-2 1a6 6 0 0 1 0-3h2v-1H5a6 6 0 0 1 0-2l2 1 1-1-2-1a7 7 0 0 1 2-2l1 2a5 5 0 0 1 1 0l-1-2a7 7 0 0 1 2-1v2h1v-2a7 7 0 0 1 2 1l-2 3a3 3 0 0 0-1 0c-1 0-2 1-2 3s1 3 2 3c2 0 3-2 3-3l-1-2 2-3 2 1-2 1 1 1 1-1 1 2h-2v1m25 1v1l-18 2-1-1-1-8-3-2-8-6 1-3a12 12 0 0 1 7-5v1l-2 2-1 1c0 1-2 2 0 2l2 1a3 3 0 0 0 2 1l2-1a56 56 0 0 1 11 3l-1 6h-1a4 4 0 0 0-1 0l-1-1-6-4h-1l1 1 4 3 2 1-2 2 8 2c1 1 2 0 2-1v-1c3 0 2-2 4-2h2l-1 6m0-9-1-1 4-1a25 25 0 0 0 3-1l-2 1-4 2m8 2v1h-1l1-1m8 6h2a6 6 0 0 1 0 3l-2-1a5 5 0 0 1-1 1h2a7 7 0 0 1-2 2l-1-2-1 1 2 2a7 7 0 0 1-3 0v-2h-1v2a7 7 0 0 1-2 0l1-2a5 5 0 0 1-1-1l-1 2a7 7 0 0 1-2-2h2a5 5 0 0 1-1-1l-1 1a6 6 0 0 1-1-3h1l4 2a3 3 0 0 0 2 1l2-3c0-2-1-3-2-3l-3-1h1l-1-2a7 7 0 0 1 2-1v2h1c1 0 0 0 0 0v-2a7 7 0 0 1 2 1l-1 2h1l1-2a7 7 0 0 1 2 2l-2 1 1 1 2-1v2h-2v1"/></svg>`;
@@ -98,13 +100,13 @@ export function updateSearchRadius(radiusMiles) {
 export function resetHome(onRefresh) {
   let radiusSliderElement = document.getElementById("radiusSlider");
   let savedHome = loadHomeLocation();
-  let home = savedHome || locationDefault;
+  let home = savedHome || gpsLocation || locationDefault;
   homeMarker.setLatLng(home);
   searchCircle.setLatLng(home);
-  map.setView(home, savedHome || isGPSLocation ? 6 : 3);
+  map.setView(home, savedHome || gpsLocation ? 6 : 3);
   radiusSliderElement.max = String(RADIUS_VALUES.length - 1);
   let radiusIndex = loadRadiusIndex(RADIUS_VALUES);
-  if (radiusIndex === null) radiusIndex = isGPSLocation ? RADIUS_VALUES.indexOf(200) : RADIUS_VALUES.length - 1;
+  if (radiusIndex === null) radiusIndex = gpsLocation ? RADIUS_VALUES.indexOf(200) : RADIUS_VALUES.length - 1;
   radiusSliderElement.value = String(radiusIndex);
   new L.Popup(home, {"content": "<b>Drag Me</b>", "className": "dragMe", "autoPan": false, "closeButton": false, "offset": [0, 50]}).openOn(map);
 
@@ -115,9 +117,10 @@ export function resetHome(onRefresh) {
 }
 
 export function getGPSLocation(onRefresh) {
+  if (gpsLocation) return;
   function setGPSLocation(position) {
-    locationDefault = [position.coords.latitude, position.coords.longitude];
-    isGPSLocation = true;
+    gpsLocation = [position.coords.latitude, position.coords.longitude];
+    persistGPSLocation(gpsLocation);
     // Re-home map/radius when the pin was not moved; keep the viewed calendar month.
     if (state.tracks && !homeLocked) resetHome(onRefresh);
   }
