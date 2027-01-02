@@ -442,7 +442,7 @@ function showFinderStatus(resultsState, message, hostMessage) {
   retryElement.hidden = resultsState !== "error";
   document.getElementById("finderResultsMessage").textContent = message;
   finder.querySelector(".finder-mobile-status").textContent = message;
-  document.getElementById("finderHostStatus").textContent = hostMessage;
+  document.querySelector("#finderHostStatus .optext").textContent = hostMessage;
 }
 
 async function visualizeData() {

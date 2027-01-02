@@ -302,8 +302,9 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
   transform: translateY(-2px) rotate(45deg);
   flex: none;
 }
-#finderHostStatus {color: var(--muted);}
-#finderHostStatus::after {content: none;}
+#finderHostStatus {text-align: center;}
+#finderHostStatus:hover {border-color: var(--line);}
+#finderHostStatus .optext {cursor: inherit;}
 .filter-bar :disabled {cursor: default;}
 
 .finder-map {position: relative;}
@@ -341,8 +342,9 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
 .finder[data-results-state="ready"] .finder-results-panel,
 .finder[data-results-state="ready"] #finderHostStatus,
 .finder[data-results-state="error"] .finder-progress {display: none;}
-@media (width < 62rem) {
+@media (width < 54rem) {
   .finder:not([data-results-state="ready"]) .finder-mobile-status {display: block;}
+  .filter-bar .segmented button {padding: 0 .45rem;}
 }
 
 .slider-row {display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: center; height: 1.75rem;}
@@ -363,8 +365,9 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
 [data-theme="light"] .on .pill-count {color: var(--muted);}
 [data-theme="light"] .site-ad {background: #253238;}
 
-@media (min-width: 62rem) {
-  .finder {display: grid; grid-template-columns: 20rem minmax(0, 1fr); align-items: start; gap: 1.5rem;}
+@media (min-width: 54rem) {
+  .finder {display: grid; grid-template-columns: clamp(12rem, 100vw - 42rem, 20rem) minmax(0, 1fr); gap: 1.5rem;}
+  .finder-map {display: grid; min-width: 0;}
   #map {height: 64vh; border-radius: 2px;}
   .filter-bar {margin: 0;}
   .segmented {display: flex; flex-direction: column; gap: 0;}
@@ -374,13 +377,8 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
   .toggle-row .filter-label {border-bottom: 1px solid var(--line); padding-bottom: .25rem;}
   #resetFilters {background: transparent;}
 }
-@media (max-width: 71rem) {
-  .filter-bar {font-size: .8rem;}
-  .filter-bar :is(.multiselect-trigger, .btn-action) {padding: 0 .45rem;}
-}
 @media (max-width: 61.99rem) {
   .container {padding-inline: 1rem;}
-  .filter-bar .segmented button {padding: 0 .45rem;}
   .container > header {gap: 1rem;}
   .container header p {display: none;}
 

@@ -153,7 +153,9 @@
 
           <div class="filter-group host-group">
             <span class="filter-label">Host</span>
-            <span id="finderHostStatus" class="multiselect-trigger">Loading hosts…</span>
+            <button id="finderHostStatus" class="multiselect-trigger" type="button" disabled>
+              <span class="optext maxselected">Loading hosts…</span>
+            </button>
             <div id="finderHostControl" hidden>
               <select multiple id="orgSelect" data-multiselect-search="true" data-multiselect-select-all="true"
                 data-txtNothingSelected="No Hosts Selected" data-txtNothingAvailable="No Hosts Found"
