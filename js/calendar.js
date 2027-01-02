@@ -1,7 +1,17 @@
 import {eventFullLabel, vehicleShortLabel} from "./config.js";
-import {addYears, todayIso} from "./dates.js";
+import {addYears, todayIso, WEEKDAYS, WEEKDAYS_SHORT} from "./dates.js";
 import {escapeHtml, safeHttpUrl} from "./lap-record-shared.js";
 import {getEventKey, passesFilters, state} from "./filters.js";
+
+export function weekdayButtonsHtml() {
+  return WEEKDAYS_SHORT.map((short, index) => {
+    const name = WEEKDAYS[index];
+    return `<button class="cal-weekday" type="button" role="checkbox" aria-label="${name}"
+      aria-checked="${state.selectedWeekdays.has(short)}" data-cal-weekday="${short}">
+      <span class="cal-weekday-check" aria-hidden="true"></span><span>${short}</span>
+    </button>`;
+  }).join("");
+}
 
 export function calendarHeatByDay(bounds) {
   let byDay = new Map();

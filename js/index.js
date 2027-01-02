@@ -75,6 +75,7 @@ const exportSavedEventsElement = document.getElementById("exportSavedEvents");
 const resetElement = document.getElementById("resetFilters");
 const finder = document.querySelector(".finder");
 const retryElement = document.getElementById("finderRetry");
+const calendarDates = document.getElementById("calendar-dates");
 
 const orgSelectControl = createMultiselect(orgSelectElement);
 
@@ -388,7 +389,7 @@ function wireStaticListeners() {
     toggleSyncInfo();
   });
 
-  document.getElementById("calendar-dates").addEventListener("click", (event) => {
+  calendarDates.addEventListener("click", (event) => {
     let button = event.target.closest("button[data-cal-weekday]");
     if (!button || button.matches(":disabled")) return;
     let weekday = button.dataset.calWeekday;
@@ -397,6 +398,9 @@ function wireStaticListeners() {
     else days.add(weekday);
     persistWeekdays();
     refresh({trackVisibility: true, popup: true, calendar: true});
+    if (!button.isConnected) {
+      calendarDates.querySelector(`[data-cal-weekday="${weekday}"]`)?.focus({preventScroll: true});
+    }
   });
 
   document.getElementById("calendar").addEventListener("click", (event) => {

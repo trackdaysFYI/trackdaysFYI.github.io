@@ -3,7 +3,7 @@ import {
 } from "./dates.js";
 import {escapeHtml} from "./lap-record-shared.js";
 import {getEventKey, state} from "./filters.js";
-import {calendarHeatByDay, eventRowHtml, selectableDateBounds} from "./calendar.js";
+import {calendarHeatByDay, eventRowHtml, selectableDateBounds, weekdayButtonsHtml} from "./calendar.js";
 
 const root = document.getElementById("calendar-dates");
 const compactMedia = document.body.hasAttribute("data-compact-calendar") && matchMedia("(max-width: 700px)");
@@ -20,9 +20,7 @@ export function resetCalendarMonth() {
 }
 
 function mount(bounds) {
-  const headings = WEEKDAYS.map((name, index) =>
-    `<button class="cal-weekday" type="button" data-cal-weekday="${WEEKDAYS_SHORT[index]}" aria-label="${name}">${compactMedia?.matches ? name.slice(0, 3) : name}</button>`
-  ).join("");
+  const headings = weekdayButtonsHtml();
   const rows = [];
   let cells = [];
   let weekStart = bounds.min;
@@ -37,7 +35,7 @@ function mount(bounds) {
       weekStart = addDays(key, 1);
     }
   }
-  root.innerHTML = `<div class="weekday-headings">${headings}</div>
+  root.innerHTML = `<div class="weekday-headings" role="group" aria-label="Filter by weekday">${headings}</div>
     <div class="month-scroll">${rows.join("")}</div>
     <p class="calendar-empty" role="status" hidden>No events match your filters.</p>`;
   scroll = root.querySelector(".month-scroll");
@@ -121,7 +119,7 @@ export function renderCalendarView() {
   if (!days?.length || !root.contains(days[0]) || days[0].dataset.calDay !== bounds.min || days.at(-1).dataset.calDay !== bounds.max) mount(bounds);
   eventsByDay = calendarHeatByDay(bounds);
   for (const heading of root.querySelectorAll("[data-cal-weekday]")) {
-    heading.setAttribute("aria-pressed", String(state.selectedWeekdays.has(heading.dataset.calWeekday)));
+    heading.setAttribute("aria-checked", String(state.selectedWeekdays.has(heading.dataset.calWeekday)));
   }
   days.forEach(updateDay);
   trimEmptyWeeks();

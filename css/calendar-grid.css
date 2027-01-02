@@ -43,7 +43,8 @@
 .date-select:enabled:hover {background: var(--field);}
 .date-select:disabled {cursor: default;}
 .date-select[aria-expanded="true"] {background: var(--accent-glow); box-shadow: inset 0 0 0 2px var(--selected);}
-.excluded .number {opacity: .55;}
+.date-cell.excluded {background: color-mix(in srgb, var(--bg) 82%, var(--line));}
+.excluded .number {color: var(--muted);}
 .date-select:focus-visible {outline: 2px solid var(--selected); outline-offset: -2px;}
 .short-event {
   box-sizing: border-box;

@@ -1,6 +1,6 @@
 import * as desktop from "./calendar-grid.js";
-import {dayOfWeek, formatDayHeading, formatMonthDay, formatMonthDayYear, WEEKDAYS, WEEKDAYS_SHORT} from "./dates.js";
-import {calendarHeatByDay, eventRowHtml, selectableDateBounds} from "./calendar.js";
+import {dayOfWeek, formatDayHeading, formatMonthDay, formatMonthDayYear, WEEKDAYS_SHORT} from "./dates.js";
+import {calendarHeatByDay, eventRowHtml, selectableDateBounds, weekdayButtonsHtml} from "./calendar.js";
 import {state} from "./filters.js";
 import {map} from "./map.js";
 
@@ -50,9 +50,6 @@ function renderAgenda() {
   const bounds = selectableDateBounds();
   const byDay = calendarHeatByDay(bounds);
   const dates = [...byDay.keys()].sort();
-  const weekdays = WEEKDAYS_SHORT.map((short, index) =>
-    `<button type="button" class="cal-weekday" data-cal-weekday="${short}" aria-label="Toggle ${WEEKDAYS[index]} events" aria-pressed="${state.selectedWeekdays.has(short)}">${short}</button>`
-  ).join("");
   const strip = dates.map(date => {
     const count = byDay.get(date).length;
     return `<button type="button" class="agenda-date" data-agenda-date="${date}" aria-label="${formatDayHeading(date)}, ${count} ${count === 1 ? "event" : "events"}"
@@ -60,7 +57,7 @@ function renderAgenda() {
       <span>${WEEKDAYS_SHORT[dayOfWeek(date)]}</span><strong>${formatMonthDay(date)}</strong><span>${count}</span></button>`;
   }).join("");
   root.innerHTML = `<h2 class="agenda-period"></h2>
-  <div class="agenda-strip" role="group" aria-label="Filter by weekday">${weekdays}</div>
+  <div class="agenda-strip" role="group" aria-label="Filter by weekday">${weekdayButtonsHtml()}</div>
   ${dates.length ? `<div class="agenda-scroll" tabindex="0" role="group" aria-label="Scroll and select dates">${strip}</div>
   <div class="agenda-results"></div>` : '<p class="calendar-empty" role="status">No matching events.</p>'}`;
   if (!dates.length) return;

@@ -1,19 +1,40 @@
 .cal-weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
   min-height: 1.75rem;
   padding: 0;
   border: 0;
-  border-bottom: 2px solid var(--accent);
   border-radius: 4px 4px 0 0;
   background: transparent;
   color: var(--soft);
   font: 700 .7rem/1.2 system-ui, sans-serif;
   text-transform: uppercase;
 }
+.cal-weekday-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  border: 1px solid currentColor;
+  border-radius: .2em;
+}
+.cal-weekday[aria-checked="true"] .cal-weekday-check {color: var(--selected);}
+.cal-weekday[aria-checked="true"] .cal-weekday-check::after {
+  content: "";
+  width: .27em;
+  height: .5em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-.08em) rotate(45deg);
+}
 .cal-weekday:hover {background: var(--row-hover, var(--field));}
-.cal-weekday[aria-pressed="false"] {
-  border-bottom-color: transparent;
+.cal-weekday[aria-checked="false"] {
+  background: color-mix(in srgb, var(--bg) 75%, var(--line));
   color: var(--muted);
-  text-decoration: line-through 2px #d74a45;
 }
 .cal-weekday:focus-visible {outline: 2px solid var(--selected); outline-offset: -2px;}
 #calendar-dates .cal-month-grid .cal-day.is-weekday-excluded:not(.is-saved) .cal-day-num {opacity: .55;}
