@@ -56,6 +56,15 @@ footer a {color: var(--accent);}
 #map {position: relative; width: 100%; height: 60vh; border-radius: 8px; isolation: isolate; overscroll-behavior: contain;}
 .leaflet-popup:has(.popup-timeline) .leaflet-popup-content-wrapper,
 .leaflet-popup:has(.popup-timeline) .leaflet-popup-tip {background: var(--panel-bg); border-radius: 14px;}
+.leaflet-popup.track-context-popup {margin-bottom: 0;}
+.track-context-popup .leaflet-popup-content-wrapper {background: var(--panel-bg); border: 1px solid var(--panel-line); border-radius: 5px; padding: 0; box-shadow: 0 3px 12px #0003;}
+.track-context-popup .leaflet-popup-content {margin: 3px; padding: 0; text-align: left;}
+.track-context-popup .leaflet-popup-tip-container {display: none;}
+.track-context-links {display: grid;}
+.track-context-links a {display: flex; align-items: center; gap: 6px; padding: 4px 7px; border-radius: 3px; color: var(--panel-ink); text-decoration: none; font-size: 12px; font-weight: 500; line-height: 1.25; white-space: nowrap;}
+.track-context-links a:hover {background: var(--panel-hover);}
+.track-context-links a:focus-visible {outline: 2px solid var(--accent); outline-offset: -2px;}
+.track-context-links svg {width: 14px; height: 14px; fill: currentColor;}
 .leaflet-popup:has(.popup-timeline) .leaflet-popup-content {text-align: left; margin: 8px 10px; width: max-content; max-width: 100%;}
 .leaflet-popup:has(.popup-timeline) .leaflet-popup-content.leaflet-popup-scrolled {display: flex; flex-direction: column; overflow: hidden;}
 .popup-timeline {display: flex; flex-direction: column; width: max-content; min-width: min(420px, 100%); max-width: 100%; max-height: 100%; color: var(--panel-ink); text-align: left;}

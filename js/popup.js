@@ -9,6 +9,39 @@ import {recordsListHtml, recordsUi} from "./index-lap-records.js";
 const directionImg = `<svg xmlns="http://www.w3.org/2000/svg" width="22px" height="22px" viewBox="0 0 24 24"><path d="m2.3 12.7 9 9c.4.4 1 .4 1.4 0l9-9a1 1 0 0 0 0-1.4l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4zM9 10h5V8l3 3-3 3v-2h-3v4H9v-6z"/></svg>`;
 const weatherImg = `<svg xmlns="http://www.w3.org/2000/svg" width="22px" height="22px" viewBox="0 0 24 24"><path d="M7 12a5 5 0 1 0 10 0 5 5 0 0 0-10 0zm4 7h2v3h-2zm0-17h2v3h-2zm-9 9h3v2H2zm17 0h3v2h-3zM5.6 19.8l-1.4-1.4 2.1-2.2 1.5 1.5zM16.2 6.3l2.2-2 1.4 1.3-2.1 2.2zM6.3 7.8l-2-2.2 1.3-1.4 2.2 2.1zm13.5 10.6-1.4 1.4-2.2-2.1 1.5-1.5z"/></svg>`;
 
+function trackLinks(track, showLabels = false) {
+  const directionsUrl = "https://www.google.com/maps?q=" + encodeURIComponent("directions " + track.name);
+  const weatherUrl = "https://www.google.com/search?q=" + encodeURIComponent("weather " + track.name);
+  return [
+    ["Directions", directionsUrl, directionImg],
+    ["Weather", weatherUrl, weatherImg],
+  ].map(([label, url, icon]) =>
+    `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${label}" title="${label}">${icon}${showLabels ? label : ""}</a>`
+  ).join("");
+}
+
+export function openTrackContextMenu(track, marker) {
+  const [, anchorY] = marker.options.icon.options.iconAnchor;
+  const popup = new L.Popup({className: "track-context-popup", closeButton: false, offset: [0, -anchorY]})
+    .setLatLng(marker.getLatLng())
+    .setContent(`<nav class="track-context-links" aria-label="${escapeHtml(track.name)}">${trackLinks(track, true)}</nav>`)
+    .openOn(map);
+  const element = popup.getElement();
+  element.querySelector("a").focus({preventScroll: true});
+  element.addEventListener("click", event => {
+    if (event.target.closest("a")) {
+      // Let the browser open the link before Leaflet removes it.
+      setTimeout(() => popup.close(), 0);
+    }
+  });
+  element.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    popup.close();
+    marker.getElement()?.focus({preventScroll: true});
+  });
+}
+
 function syncPopupFade(scroll) {
   let fade = scroll.parentElement && scroll.parentElement.querySelector(".tl-fade");
   if (!fade) return;
@@ -63,8 +96,6 @@ export function updateTrackPopup() {
   function money(td) {
     return td.price >= 0 ? "$" + escapeHtml(td.price) : "";
   }
-  let directionsUrl = "https://www.google.com/maps?q=" + encodeURIComponent("directions " + track.name);
-  let weatherUrl = "https://www.google.com/search?q=" + encodeURIComponent("weather " + track.name);
   let nickname = track.showNickname ? ` (${escapeHtml(track.nickname)})` : "";
   let dateHidden = hiddenTrackdays.filter(td => !dateInRange(td.dateKey));
   let otherHidden = hiddenTrackdays.filter(td => dateInRange(td.dateKey));
@@ -72,7 +103,7 @@ export function updateTrackPopup() {
     ? `<span class="hidden-note date-hidden-note">${dateHidden.length} ${dateHidden.length === 1 ? "event" : "events"} outside selected dates <button type="button" class="popup-clear-dates" data-popup-action="clear-date-range">Clear</button></span>`
     : "";
   let otherNote = otherHidden.length ? `<span class="hidden-note">${hiddenEventNote(otherHidden)}</span>` : "";
-  let head = `<div class="popup-head"><b class="allowSelect">${escapeHtml(track.name)}${nickname}</b><div class="popup-links"><a href="${escapeHtml(directionsUrl)}" target="_blank" rel="noopener" title="Directions">${directionImg}</a><a href="${escapeHtml(weatherUrl)}" target="_blank" rel="noopener" title="Weather">${weatherImg}</a></div></div>`;
+  let head = `<div class="popup-head"><b class="allowSelect">${escapeHtml(track.name)}${nickname}</b><div class="popup-links">${trackLinks(track)}</div></div>`;
   let lastDate = "";
   let rows = trackdaysFiltered.map((td) => {
     let eventKey = getEventKey(td);

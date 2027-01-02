@@ -17,6 +17,7 @@ const trackIconCheckered = new L.DivIcon({html: checkeredFlagImg, className: "",
 const trackIconRed = new L.DivIcon({html: checkeredFlagImg.replace("#000000", "#ff0000"), className: "", iconSize: [32, 32], iconAnchor: [6, 24], popupAnchor: [10, -20]});
 
 export const map = new L.Map("map", {doubleClickZoom: false, boxZoom: false, minZoom: 3, maxZoom: 15, worldCopyJump: true});
+map.getContainer().addEventListener("contextmenu", event => event.preventDefault());
 new L.TileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: `<a class="map-attribution" href="http://www.openstreetmap.org/copyright">&copy; OpenStreetMap</a>`,
 }).addTo(map);
@@ -138,13 +139,18 @@ export function focusTrackMarker(trackId, zoom = 10) {
   return true;
 }
 
-export function createTrackMarkers({onTrackOpen, onPopupOpen}) {
+export function createTrackMarkers({onTrackOpen, onPopupOpen, onTrackContextMenu}) {
   Object.keys(state.tracks).forEach((trackName) => {
     let track = state.tracks[trackName];
     mapMarkers[trackName] = new L.Marker([track.lat, track.lon], {title: track.nickname, trackId: trackName, icon: trackIconCheckered, opacity: 0.8});
     mapMarkers[trackName].bindPopup("", {maxHeight: 300, minWidth: 240, maxWidth: 550, closeButton: false});  // popup content updated on click
     mapMarkers[trackName].on("pointerdown", (e) => {
+      if (e.originalEvent.button !== 0) return;
       onTrackOpen(e.target.options.trackId || trackName);
+    });
+    mapMarkers[trackName].on("contextmenu", (e) => {
+      L.DomEvent.stop(e.originalEvent);
+      onTrackContextMenu(track, e.target);
     });
     // leaflet measures popup width before flex/scroll layout settles; remeasure after paint so text isn't truncated on first open
     mapMarkers[trackName].on("popupopen", (e) => {

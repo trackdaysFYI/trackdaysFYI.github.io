@@ -48,7 +48,7 @@ import {
   updateTrackIcons,
   wireHomeAndRadius,
 } from "./map.js";
-import {syncOpenPopup, updateTrackPopup, wirePopupActions} from "./popup.js";
+import {openTrackContextMenu, syncOpenPopup, updateTrackPopup, wirePopupActions} from "./popup.js";
 import {
   initIndexLapRecords,
   loadTrackRecords,
@@ -511,6 +511,7 @@ async function visualizeData() {
   createTrackMarkers({
     onTrackOpen: openTrack,
     onPopupOpen: syncOpenPopup,
+    onTrackContextMenu: openTrackContextMenu,
   });
   wireHomeAndRadius(refresh);
   wireFilterControls();
