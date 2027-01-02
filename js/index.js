@@ -129,7 +129,8 @@ function updateTrackDropdown() {
     .map(td => td.trackId));
   const options = [...trackIds].map(id => {
     const track = state.tracks[id];
-    const option = new Option(track.nickname || track.name, id);
+    const label = track.showNickname && track.nickname ? `${track.name} (${track.nickname})` : track.name;
+    const option = new Option(label, id);
     option.selected = !state.deselectedTrackIds.has(option.value);
     return option;
   }).sort((a, b) => a.text.localeCompare(b.text));
