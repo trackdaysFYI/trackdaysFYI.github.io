@@ -281,9 +281,11 @@ async function fetchAndNormalizeTrackdays() {
   orgList.sort((a, b) => a.org.localeCompare(b.org));
 
   let lastSync = orgList.reduce((latest, org) => org.syncTimeUTC > latest ? org.syncTimeUTC : latest, null);
-  document.getElementById("lastSyncMessage").innerText = lastSync ? formatRelativeTime(lastSync) : "unknown";
-  document.getElementById("numTrackdays").innerText = trackdays.reduce((sum, td) => sum + [...td.eventType].filter(t => EVENT_TYPES[t]).length, 0);
-  document.getElementById("numOrgs").innerText = new Set(trackdays.map(a => a.org)).size;
+  document.getElementById("lastSyncTime").textContent = lastSync ? formatRelativeTime(lastSync) : "unknown";
+  const eventCount = trackdays.reduce((sum, td) => sum + [...td.eventType].filter(t => EVENT_TYPES[t]).length, 0);
+  const organizerCount = new Set(trackdays.map(td => td.org)).size;
+  document.getElementById("numTrackdays").textContent = eventCount.toLocaleString();
+  document.getElementById("numOrgs").textContent = organizerCount.toLocaleString();
 
   migrateSavedEventTrackIds(tracks);
   state.tracks = tracks;
@@ -446,8 +448,8 @@ function wireStaticListeners() {
   });
 
   document.getElementById("lastSyncMessage").addEventListener("click", (event) => {
-    event.preventDefault();
     toggleSyncInfo();
+    event.currentTarget.setAttribute("aria-expanded", String(showSyncInfo));
   });
 
   calendarDates.addEventListener("click", (event) => {

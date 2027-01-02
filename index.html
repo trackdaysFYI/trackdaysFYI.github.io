@@ -47,7 +47,7 @@
 
   <link href="css/tokens.css" type="text/css" rel="stylesheet" />
   <link href="css/multiselect-dropdown.css" type="text/css" rel="stylesheet" />
-  <link href="css/site.css?v=finder-loading" type="text/css" rel="stylesheet" />
+  <link href="css/site.css?v=finder-stats" type="text/css" rel="stylesheet" />
   <link href="css/calendar.css" type="text/css" rel="stylesheet" />
   <link href="css/record-form.css" type="text/css" rel="stylesheet" />
 
@@ -69,28 +69,29 @@
   </div>
 <div class="center container">
   <header>
-    <div class="brand">
-      <img src="img/tach.svg" width="54" alt="">
-      <h1><b>Trackdays</b>.fyi</h1>
-    </div>
-    <p>Every trackday, school, and race.<br>One calendar, updated daily since 2023.</p>
-    <div class="lead">
-      <div id="eventInfoText" hidden>
-        <span><strong id="numTrackdays"></strong> events · <strong id="numOrgs"></strong> organizers</span>
-        <br>
-        Updated <button id="lastSyncMessage" type="button"></button>
+    <div class="header-intro">
+      <div class="brand">
+        <img src="img/tach.svg" width="54" alt="">
+        <h1><b>Trackdays</b>.fyi</h1>
       </div>
+      <p>Every trackday, school, and race.<br>One calendar, updated daily since 2023.</p>
     </div>
-    <a href="records.html">Lap records <span aria-hidden="true">↗</span></a>
-    <div class="theme-picker" role="radiogroup" aria-label="Color theme">
-      <label title="Dark theme">
-        <input type="radio" name="theme" value="dark" aria-label="Dark" checked>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
-      </label>
-      <label title="Light theme">
-        <input type="radio" name="theme" value="light" aria-label="Light">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-      </label>
+    <div id="eventInfoText" hidden>
+      <p><strong id="numTrackdays"></strong> upcoming events · <strong id="numOrgs"></strong> organizers</p>
+      <button id="lastSyncMessage" type="button" aria-controls="syncInfo" aria-expanded="false">Last sync <span id="lastSyncTime"></span></button>
+    </div>
+    <div class="header-actions">
+      <a href="records.html">Lap records <span aria-hidden="true">↗</span></a>
+      <div class="theme-picker" role="radiogroup" aria-label="Color theme">
+        <label title="Dark theme">
+          <input type="radio" name="theme" value="dark" aria-label="Dark" checked>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+        </label>
+        <label title="Light theme">
+          <input type="radio" name="theme" value="light" aria-label="Light">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </label>
+      </div>
     </div>
     <script>
       const themePicker = document.querySelector(".theme-picker");
