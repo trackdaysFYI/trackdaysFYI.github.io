@@ -99,12 +99,10 @@
   color: var(--soft);
 }
 .date-range-dialog::backdrop {background: #0008;}
-.date-picker-header {display: flex; align-items: center; justify-content: space-between; gap: .5rem;}
-.date-picker-header h2 {font-size: 1rem; margin: 0;}
+.date-range-dialog h2 {font-size: 1rem; margin: 0;}
 .date-range-dialog p {font-size: .85rem; color: var(--muted); margin: .45rem 0;}
 .date-picker-months {max-height: min(60dvh, 28rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;}
 .date-picker-months h3 {margin: .4rem 0; font-size: .9rem;}
-.date-range-dialog .btn-action {padding: .3rem .6rem; min-height: 2.25rem; border-radius: 5px;}
 .date-picker-grid {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; margin-block: .5rem;}
 .date-picker-weekday {color: var(--muted); text-align: center; font-size: .72rem;}
 .date-picker-day {
@@ -115,6 +113,7 @@
   color: var(--soft);
   font: inherit;
 }
+.date-picker-day.is-previewed {background: var(--accent-glow);}
 .date-picker-day[aria-pressed="true"] {background: var(--accent-glow); border-color: var(--selected);}
 .date-picker-day:hover:not(:disabled) {border-color: var(--selected);}
 .date-range-dialog button:disabled {opacity: .4;}

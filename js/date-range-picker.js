@@ -37,6 +37,23 @@ function monthHtml(month, {min, max}) {
 }
 
 export function wireDateRangePicker(applyRange) {
+  function previewRange(endpoint) {
+    const [start, end] = endpoint ? [anchor, endpoint].sort() : [];
+    for (const day of months.querySelectorAll(".date-picker-day:not(:disabled)")) {
+      const date = day.dataset.pickerDate;
+      day.classList.toggle("is-previewed", date >= start && date <= end);
+    }
+  }
+
+  months.addEventListener("pointerover", event => {
+    if (!anchor || event.pointerType === "touch") return;
+    const day = event.target.closest(".date-picker-day:not(:disabled)");
+    previewRange(day?.dataset.pickerDate);
+  });
+  months.addEventListener("pointerleave", () => {
+    if (anchor) previewRange();
+  });
+
   clear.addEventListener("click", () => {
     applyRange(null, null);
     trigger.focus({preventScroll: true});
@@ -69,18 +86,15 @@ export function wireDateRangePicker(applyRange) {
       dialog.close();
       return;
     }
-    const button = event.target.closest("button");
+    const button = event.target.closest(".date-picker-day:not(:disabled)");
     if (!button) return;
     const date = button.dataset.pickerDate;
-    if ("dateClose" in button.dataset) {
-      if (anchor) applyRange(anchor, null);
-      dialog.close();
-    } else if (date && !anchor) {
+    if (!anchor) {
       anchor = date;
       status.textContent = `Start ${formatMonthDay(date)}. Choose the end date.`;
       for (const day of months.querySelectorAll('[aria-pressed="true"]')) day.setAttribute("aria-pressed", "false");
       button.setAttribute("aria-pressed", "true");
-    } else if (date) {
+    } else {
       applyRange(...[anchor, date].sort());
       dialog.close();
     }
