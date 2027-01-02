@@ -20,7 +20,7 @@ export function calendarHeatByDay(bounds) {
   state.trackdays.forEach((td) => {
     if (td.dateKey < bounds.min || td.dateKey > bounds.max) return;
     let saved = state.savedEventsSet.has(getEventKey(td));
-    let passes = passesFilters(td, {radius: true, day: true, org: true, vehicle: true, event: true, selectedDays});
+    let passes = passesFilters(td, {radius: true, day: true, org: true, track: true, vehicle: true, event: true, selectedDays});
     if (!saved && !passes) return;
     if (!byDay.has(td.dateKey)) byDay.set(td.dateKey, []);
     byDay.get(td.dateKey).push(td);

@@ -34,6 +34,11 @@ export function createMultiselect(select, options) {
   trigger.setAttribute("aria-controls", popoverId);
   trigger.setAttribute("aria-expanded", "false");
   trigger.setAttribute("aria-haspopup", "listbox");
+  const labelId = select.getAttribute("aria-labelledby");
+  if (labelId) {
+    trigger.id = `${popoverId}-trigger`;
+    trigger.setAttribute("aria-labelledby", `${labelId} ${trigger.id}`);
+  }
 
   let listWrap = document.createElement("div");
   listWrap.id = popoverId;
@@ -121,7 +126,15 @@ export function createMultiselect(select, options) {
     }
     if (left < margin) left = margin;
     listWrap.style.left = `${Math.round(left)}px`;
-    listWrap.style.top = `${Math.round(rect.bottom + gap)}px`;
+    const below = window.innerHeight - rect.bottom - gap - margin;
+    const above = rect.top - gap - margin;
+    const panelHeight = listWrap.scrollHeight + 2;
+    const opensAbove = panelHeight > below && above > below;
+    const available = Math.max(0, opensAbove ? above : below);
+    listWrap.style.maxHeight = `${Math.floor(available)}px`;
+    listWrap.style.top = `${Math.round(opensAbove
+      ? rect.top - gap - Math.min(panelHeight, available)
+      : rect.bottom + gap)}px`;
   }
 
   function onViewportMove(event) {

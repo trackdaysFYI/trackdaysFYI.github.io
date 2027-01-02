@@ -63,7 +63,7 @@ export function updateTrackIcons(updateTrackVisibility) {
     let showEmpty = document.getElementById("showTracksWithoutEvents").classList.contains("on");
     allTracks.forEach(track => {
       let matchingVehicleType = [...state.tracks[track].vehicleType].some(t => state.selectedVehicleTypes.has(t));
-      let show = tracksWithEvents.has(track) || (showEmpty && matchingVehicleType);
+      let show = tracksWithEvents.has(track) || (showEmpty && matchingVehicleType && !state.deselectedTrackIds.has(track));
       show ? mapMarkers[track].addTo(map) : mapMarkers[track].remove();
     });
   }

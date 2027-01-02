@@ -153,13 +153,25 @@
 
           <div class="filter-group host-group">
             <span class="filter-label">Host</span>
-            <button id="finderHostStatus" class="multiselect-trigger" type="button" disabled>
+            <button id="finderHostStatus" class="multiselect-trigger finder-filter-status" type="button" disabled>
               <span class="optext maxselected">Loading hosts…</span>
             </button>
             <div id="finderHostControl" hidden>
               <select multiple id="orgSelect" data-multiselect-search="true" data-multiselect-select-all="true"
                 data-txtNothingSelected="No Hosts Selected" data-txtNothingAvailable="No Hosts Found"
                 data-txtSelectedSuffix="hosts selected" data-txtSearch="Search Hosts" data-height="16rem"></select>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label" id="trackFilterLabel">Track</span>
+            <button id="finderTrackStatus" class="multiselect-trigger finder-filter-status" type="button" disabled>
+              <span class="optext maxselected">Loading tracks…</span>
+            </button>
+            <div id="finderTrackControl" hidden>
+              <select multiple id="trackSelect" aria-labelledby="trackFilterLabel"
+                data-multiselect-search="true" data-multiselect-select-all="true"
+                data-txtNothingSelected="No Tracks Selected" data-txtNothingAvailable="No Tracks Found"
+                data-txtSelectedSuffix="tracks selected" data-txtSearch="Search Tracks" data-height="16rem"></select>
             </div>
           </div>
         </div>

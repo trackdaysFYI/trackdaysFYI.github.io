@@ -15,6 +15,7 @@ export const state = {
   selectedVehicleTypes: new Set(),
   selectedEventTypes: new Set(),
   selectedWeekdays: new Set(WEEKDAYS_SHORT),
+  deselectedTrackIds: new Set(),
   dateFilterStart: null,
   dateFilterEnd: null,
   searchRadius: INFINITE_RADIUS,
@@ -95,7 +96,7 @@ export function trackWithinRadius(trackKey) {
   return state.searchRadius === INFINITE_RADIUS || state.tracks[trackKey].dist <= state.searchRadius;
 }
 
-// opts toggles which checks apply: radius, date, day, org, vehicle, event
+// opts toggles which checks apply: radius, date, day, org, track, vehicle, event
 export function passesFilters(td, opts = {}) {
   if (opts.radius && !trackWithinRadius(eventTrackId(td))) return false;
   if (opts.date && !dateInRange(td.dateKey)) return false;
@@ -104,6 +105,7 @@ export function passesFilters(td, opts = {}) {
     if (!days.has(td.weekday)) return false;
   }
   if (opts.org && !state.orgs[td.org].dropdownSelected) return false;
+  if (opts.track && state.deselectedTrackIds.has(eventTrackId(td))) return false;
   if (opts.vehicle && ![...td.vehicleType].some(t => state.selectedVehicleTypes.has(t))) return false;
   if (opts.event && ![...td.eventType].some(t => state.selectedEventTypes.has(t))) return false;
   return true;
@@ -113,7 +115,7 @@ export function updateTrackdaysVisibilityProperty() {
   let selectedDays = state.selectedWeekdays;
   state.trackdays.forEach((td) => {
     let withinRadius = trackWithinRadius(eventTrackId(td));
-    let core = passesFilters(td, {date: true, day: true, org: true, vehicle: true, event: true, selectedDays});
+    let core = passesFilters(td, {date: true, day: true, org: true, track: true, vehicle: true, event: true, selectedDays});
     let isSaved = state.savedEventsSet.has(getEventKey(td));
     // Saved events skip most filters, but still respect the selected date range.
     let savedVisible = isSaved && dateInRange(td.dateKey);
@@ -144,6 +146,7 @@ export function hiddenEventNote(hidden) {
     if (!dateInRange(td.dateKey)) reasons.add("date");
     if (!days.has(td.weekday)) reasons.add("weekday");
     if (state.orgs[td.org] && !state.orgs[td.org].dropdownSelected) reasons.add("host");
+    if (state.deselectedTrackIds.has(eventTrackId(td))) reasons.add("track");
   });
   let n = hidden.length;
   let noun = n === 1 ? "event" : "events";
@@ -153,6 +156,7 @@ export function hiddenEventNote(hidden) {
     "date",
     "weekday",
     "host",
+    "track",
   ].filter(label => reasons.has(label));
   if (ordered.length === 1) return `${n} ${ordered[0]} ${noun} filtered`;
   if (ordered.length === 2) return `${n} ${ordered[0]} and ${ordered[1]} ${noun} filtered`;
@@ -162,7 +166,7 @@ export function hiddenEventNote(hidden) {
 export function updatePillCounts() {
   if (!state.trackdays || !state.tracks) return;
   let selectedDays = state.selectedWeekdays;
-  let shared = state.trackdays.filter(td => passesFilters(td, {radius: true, date: true, day: true, org: true, selectedDays}));
+  let shared = state.trackdays.filter(td => passesFilters(td, {radius: true, date: true, day: true, org: true, track: true, selectedDays}));
   let hasVehicle = (td, code) => [...td.vehicleType].includes(code);
   let hasEvent = (td, code) => [...td.eventType].includes(code);
   let vehicleMatch = (td) => [...td.vehicleType].some(t => state.selectedVehicleTypes.has(t));
@@ -175,6 +179,6 @@ export function updatePillCounts() {
   document.getElementById("countRaces").textContent = shared.filter(td => hasEvent(td, "R") && vehicleMatch(td)).length;
   let tracksWithEvents = new Set(state.trackdays.filter(td => td.visibilityCalendar).map(td => eventTrackId(td)));
   document.getElementById("countEmpty").textContent = Object.keys(state.tracks).filter((track) => {
-    return trackWithinRadius(track) && !tracksWithEvents.has(track);
+    return trackWithinRadius(track) && !state.deselectedTrackIds.has(track) && !tracksWithEvents.has(track);
   }).length;
 }

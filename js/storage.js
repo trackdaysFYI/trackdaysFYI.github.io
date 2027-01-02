@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
   weekdays: "trackdaysFYI:userWeekdays",
   hosts: "trackdaysFYI:userHosts",  // legacy selected-host list; drop after 2027-03-01
   hostsOff: "trackdaysFYI:userHostsOff",
+  tracksOff: "trackdaysFYI:userTracksOff",
   travelRadius: "trackdaysFYI:travelRadius",
   homeLocation: "trackdaysFYI:homeLocation",
   gpsLocation: "trackdaysFYI:gpsLocation",
@@ -118,6 +119,7 @@ export function clearStoredFilters() {
   localStorage.removeItem(STORAGE_KEYS.hosts);  // legacy; drop after 2027-03-01
   localStorage.removeItem(STORAGE_KEYS.hostsOff);
   localStorage.removeItem(STORAGE_KEYS.travelRadius);
+  localStorage.removeItem(STORAGE_KEYS.tracksOff);
   localStorage.removeItem(STORAGE_KEYS.homeLocation);
 }
 

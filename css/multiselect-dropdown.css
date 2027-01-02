@@ -34,6 +34,7 @@ select[data-multiselect-select-all] {
 }
 .multiselect-dropdown-list-wrapper {
   position: fixed;
+  overflow: auto;
   inset: auto;
   margin: 0;
   padding: 0.5rem;

@@ -67,6 +67,7 @@ const showCarEventsButton = document.getElementById("showCarEvents");
 const showMotoEventsButton = document.getElementById("showMotoEvents");
 const showSumoEventsButton = document.getElementById("showSumoEvents");
 const orgSelectElement = document.getElementById("orgSelect");
+const trackSelectElement = document.getElementById("trackSelect");
 const showTracksWithoutEventsToggleElement = document.getElementById("showTracksWithoutEvents");
 const showTrackdaysToggleElement = document.getElementById("showTrackdays");
 const showSchoolsToggleElement = document.getElementById("showSchools");
@@ -78,6 +79,7 @@ const retryElement = document.getElementById("finderRetry");
 const calendarDates = document.getElementById("calendar-dates");
 
 const orgSelectControl = createMultiselect(orgSelectElement);
+const trackSelectControl = createMultiselect(trackSelectElement);
 
 function persistWeekdays() {
   writeStoredList(STORAGE_KEYS.weekdays, state.selectedWeekdays);
@@ -108,7 +110,7 @@ function updateCalendar() {
   updatePillCounts();
 }
 
-function updateDropdown() {
+function updateHostDropdown() {
   let visibleOrgs = new Set(state.trackdays.filter(td => td.visibilityDropdown).map(td => td.org));
   // delete and recreate options so orgs are alphabetical
   orgSelectElement.options.length = 0;
@@ -121,12 +123,29 @@ function updateDropdown() {
   orgSelectControl.refresh();
 }
 
+function updateTrackDropdown() {
+  const trackIds = new Set(state.trackdays
+    .filter(td => td.visibilityDropdown && state.orgs[td.org].dropdownSelected)
+    .map(td => td.trackId));
+  const options = [...trackIds].map(id => {
+    const track = state.tracks[id];
+    const option = new Option(track.nickname || track.name, id);
+    option.selected = !state.deselectedTrackIds.has(option.value);
+    return option;
+  }).sort((a, b) => a.text.localeCompare(b.text));
+  trackSelectElement.replaceChildren(...options);
+  trackSelectControl.refresh();
+}
+
 function refresh({trackVisibility = false, popup = false, calendar = false, dropdown = false} = {}) {
   updateTrackdaysVisibilityProperty();
   updateTrackIcons(trackVisibility);
   if (popup) updateTrackPopup();
   if (calendar) updateCalendar();
-  if (dropdown) updateDropdown();
+  if (dropdown) {
+    updateHostDropdown();
+    updateTrackDropdown();
+  }
 }
 
 function resetDateFilters() {
@@ -287,11 +306,21 @@ function wireFilterControls() {
   const eventPairs = [[showTrackdaysToggleElement, "T"], [showSchoolsToggleElement, "S"], [showRacesToggleElement, "R"]];
 
   applyStoredHosts();
+  state.deselectedTrackIds = new Set(readStoredList(STORAGE_KEYS.tracksOff) ?? []);
   orgSelectElement.addEventListener("change", () => {
     Array.from(orgSelectElement.options).forEach((opt) => {
       state.orgs[opt.value].dropdownSelected = opt.selected;
     });
     persistHosts();
+    refresh({trackVisibility: true, popup: true, calendar: true});
+    updateTrackDropdown();
+  });
+  trackSelectElement.addEventListener("change", () => {
+    for (const option of trackSelectElement.options) {
+      if (option.selected) state.deselectedTrackIds.delete(option.value);
+      else state.deselectedTrackIds.add(option.value);
+    }
+    writeStoredList(STORAGE_KEYS.tracksOff, state.deselectedTrackIds);
     refresh({trackVisibility: true, popup: true, calendar: true});
   });
 
@@ -371,6 +400,7 @@ function wireFilterControls() {
     setHomeIcon(true);
 
     Object.values(state.orgs).forEach(org => org.dropdownSelected = (org.numEvents > 0));
+    state.deselectedTrackIds.clear();
     setFilterToggle(showTracksWithoutEventsToggleElement, true);
     showAllTrackMarkers();
 
@@ -450,20 +480,21 @@ function applyFinderTrackDeepLink() {
   focusTrackMarker(trackId);
 }
 
-function showFinderStatus(resultsState, message, hostMessage) {
+function showFinderStatus(resultsState, message, hostMessage, trackMessage) {
   finder.dataset.resultsState = resultsState;
   retryElement.hidden = resultsState !== "error";
   document.getElementById("finderResultsMessage").textContent = message;
   finder.querySelector(".finder-mobile-status").textContent = message;
   document.querySelector("#finderHostStatus .optext").textContent = hostMessage;
+  document.querySelector("#finderTrackStatus .optext").textContent = trackMessage;
 }
 
 async function visualizeData() {
-  showFinderStatus("loading", "Loading events...", "Loading hosts…");
+  showFinderStatus("loading", "Loading events...", "Loading hosts…", "Loading tracks…");
   try {
     await fetchAndNormalizeTrackdays();
   } catch {
-    showFinderStatus("error", "Couldn’t load events.", "Hosts unavailable");
+    showFinderStatus("error", "Couldn’t load events.", "Hosts unavailable", "Tracks unavailable");
     return;
   }
 
@@ -476,6 +507,7 @@ async function visualizeData() {
   resetHome(refresh);
   document.getElementById("eventInfoText").hidden = false;
   document.getElementById("finderHostControl").hidden = false;
+  document.getElementById("finderTrackControl").hidden = false;
   finder.querySelector(".filter-bar").disabled = false;
   document.getElementById("map").inert = false;
   document.getElementById("finderEventList").hidden = false;
