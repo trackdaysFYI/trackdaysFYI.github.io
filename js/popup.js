@@ -3,14 +3,16 @@ import {formatMonthDay} from "./dates.js";
 import {escapeHtml, safeHttpUrl} from "./lap-record-shared.js";
 import {dateInRange, getEventKey, hiddenEventNote, state} from "./filters.js";
 import {saveStarHtml} from "./calendar.js";
-import {map, mapMarkers} from "./map.js";
+import {homeMarker, map, mapMarkers} from "./map.js";
 import {recordsListHtml, recordsUi} from "./index-lap-records.js";
 
 const directionImg = `<svg xmlns="http://www.w3.org/2000/svg" width="22px" height="22px" viewBox="0 0 24 24"><path d="m2.3 12.7 9 9c.4.4 1 .4 1.4 0l9-9a1 1 0 0 0 0-1.4l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4zM9 10h5V8l3 3-3 3v-2h-3v4H9v-6z"/></svg>`;
 const weatherImg = `<svg xmlns="http://www.w3.org/2000/svg" width="22px" height="22px" viewBox="0 0 24 24"><path d="M7 12a5 5 0 1 0 10 0 5 5 0 0 0-10 0zm4 7h2v3h-2zm0-17h2v3h-2zm-9 9h3v2H2zm17 0h3v2h-3zM5.6 19.8l-1.4-1.4 2.1-2.2 1.5 1.5zM16.2 6.3l2.2-2 1.4 1.3-2.1 2.2zM6.3 7.8l-2-2.2 1.3-1.4 2.2 2.1zm13.5 10.6-1.4 1.4-2.2-2.1 1.5-1.5z"/></svg>`;
 
 function trackLinks(track, showLabels = false) {
-  const directionsUrl = "https://www.google.com/maps?q=" + encodeURIComponent("directions " + track.name);
+  const {lat, lng} = map.wrapLatLng(homeMarker.getLatLng());
+  const directionsParams = new URLSearchParams({api: "1", origin: `${lat},${lng}`, destination: track.name});
+  const directionsUrl = `https://www.google.com/maps/dir/?${directionsParams}`;
   const weatherUrl = "https://www.google.com/search?q=" + encodeURIComponent("weather " + track.name);
   return [
     ["Directions", directionsUrl, directionImg],

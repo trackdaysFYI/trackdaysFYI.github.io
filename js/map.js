@@ -181,7 +181,7 @@ export function wireHomeAndRadius(onRefresh) {
     searchCircle.setLatLng(latlng);
     persistHomeLocation(latlng);
     updateTrackDistances();
-    onRefresh({calendar: true, dropdown: true});
+    onRefresh({popup: true, calendar: true, dropdown: true});
   });
 
   radiusSliderElement.addEventListener("input", () => {
