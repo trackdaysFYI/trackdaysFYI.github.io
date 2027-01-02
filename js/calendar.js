@@ -1,3 +1,4 @@
+import {eventIconsHtml, extraVehicles} from "./event-icons.js";
 import {eventFullLabel, vehicleShortLabel} from "./config.js";
 import {addYears, todayIso, WEEKDAYS, WEEKDAYS_SHORT} from "./dates.js";
 import {escapeHtml, safeHttpUrl} from "./lap-record-shared.js";
@@ -43,7 +44,7 @@ export function eventRowHtml(td, {separateLink = false} = {}) {
   let org = state.orgs[td.org];
   let showOrg = track.nickname !== td.org;
   let price = td.price >= 0 ? "$" + td.price : "";
-  let vehicle = state.selectedVehicleTypes.size > 1 ? [...td.vehicleType].map(vehicleShortLabel).filter(Boolean).join("/") : "";
+  let vehicle = state.selectedVehicleTypes.size > 1 ? [...td.vehicleType].map(code => extraVehicles[code] || vehicleShortLabel(code)).filter(Boolean).join("/") : "";
   let event = state.selectedEventTypes.size > 1 ? [...td.eventType].map(eventFullLabel).filter(Boolean).join("/") : "";
   let meta = [vehicle, event, td.subtrack, td.note].filter(Boolean).join(" · ");
   let dist = formatMiles(track.dist);
@@ -61,7 +62,7 @@ export function eventRowHtml(td, {separateLink = false} = {}) {
   let side = (priceHtml || distHtml) ? `<span class="cal-event-side">${priceHtml}${distHtml}</span>` : "";
   let fullTitleText = showOrg ? `${fullTrack} ${fullHost}` : fullTrack;
   let titleAttr = fullTitleText !== (showOrg ? `${shortTrack} ${shortHost}` : shortTrack) ? ` title="${escapeHtml(fullTitleText)}"` : "";
-  let inner = `<span class="cal-event-title allowSelect"${titleAttr}><span class="cal-event-full">${titleInner(fullTrack, fullHost)}</span><span class="cal-event-short">${titleInner(shortTrack, shortHost)}</span></span>${side}${metaHtml}`;
+  let inner = `<span class="cal-event-heading"><span class="cal-event-title allowSelect"${titleAttr}><span class="cal-event-full">${titleInner(fullTrack, fullHost)}</span><span class="cal-event-short">${titleInner(shortTrack, shortHost)}</span></span>${eventIconsHtml(td)}</span>${side}${metaHtml}`;
   let url = safeHttpUrl(td.url);
   let main = url && !separateLink
     ? `<a class="cal-event-main" href="${escapeHtml(url)}" target="_blank" rel="noopener">${inner}</a>`

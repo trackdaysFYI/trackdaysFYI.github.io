@@ -1,3 +1,4 @@
+import {eventIconsHtml} from "./event-icons.js";
 import {
   addDays, dayOfWeek, formatDayHeading, formatMonthDay, todayIso, WEEKDAYS, WEEKDAYS_SHORT,
 } from "./dates.js";
@@ -59,7 +60,7 @@ function compactEvent(event) {
   const host = name === event.org ? "" : escapeHtml(event.org);
   const saved = state.savedEventsSet.has(getEventKey(event));
   return `<span class="short-event${saved ? " saved" : ""}">
-    <b>${saved ? "★ " : ""}${escapeHtml(name)}</b><span>${host}</span>
+    <b>${saved ? "★ " : ""}${escapeHtml(name)}</b><span class="short-event-host">${host}</span>${eventIconsHtml(event)}
   </span>`;
 }
 

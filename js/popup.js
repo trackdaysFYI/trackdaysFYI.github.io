@@ -1,4 +1,4 @@
-import {eventFullLabel, vehicleShortLabel} from "./config.js";
+import {eventIconsHtml} from "./event-icons.js";
 import {formatMonthDay} from "./dates.js";
 import {escapeHtml, safeHttpUrl} from "./lap-record-shared.js";
 import {dateInRange, getEventKey, hiddenEventNote, state} from "./filters.js";
@@ -54,24 +54,14 @@ export function updateTrackPopup() {
   let trackdaysAtTrack = state.trackdays.filter(td => td.trackId === state.lastOpenedTrack);
   let trackdaysFiltered = trackdaysAtTrack.filter(td => td.visibilityMap);
   let hiddenTrackdays = trackdaysAtTrack.filter(td => !td.visibilityMap);
-  let multipleVehicleTypes = (state.selectedVehicleTypes.size > 1);
-  let multipleEventTypes = trackdaysFiltered.some(td => td.eventType != "T") && (state.selectedEventTypes.size > 1);
   function rowMain(td, meta, price, mark) {
-    let copy = `<span class="tl-copy"><span class="tl-dow">${td.weekday}</span><span class="tl-host allowSelect">${escapeHtml(td.org)}</span>${meta ? `<span class="tl-meta">${meta}</span>` : ""}${price ? `<span class="tl-price">${price}</span>` : ""}</span>`;
+    let copy = `<span class="tl-copy"><span class="tl-dow">${td.weekday}</span><span class="tl-host allowSelect">${escapeHtml(td.org)}</span>${meta ? `<span class="tl-meta">${meta}</span>` : ""}${price ? `<span class="tl-price">${price}</span>` : ""}${eventIconsHtml(td)}</span>`;
     let eventUrl = safeHttpUrl(td.url);
     if (eventUrl) return `<a class="tl-row-link" href="${escapeHtml(eventUrl)}" target="_blank" rel="noopener">${mark}${copy}</a>`;
     return `<div class="tl-row-link">${mark}${copy}</div>`;
   }
   function money(td) {
     return td.price >= 0 ? "$" + escapeHtml(td.price) : "";
-  }
-  function detailText(td) {
-    let bits = [];
-    if (multipleVehicleTypes) bits.push([...td.vehicleType].map(vehicleShortLabel).join("/"));
-    if (multipleEventTypes) bits.push([...td.eventType].map(eventFullLabel).join("/"));
-    if (td.subtrack) bits.push(td.subtrack);
-    if (td.note) bits.push(td.note);
-    return bits.map(bit => escapeHtml(bit)).join(" · ");
   }
   let directionsUrl = "https://www.google.com/maps?q=" + encodeURIComponent("directions " + track.name);
   let weatherUrl = "https://www.google.com/search?q=" + encodeURIComponent("weather " + track.name);
@@ -91,7 +81,7 @@ export function updateTrackPopup() {
     let dateKey = td.dateKey;
     let showDate = dateKey !== lastDate;
     lastDate = dateKey;
-    let meta = detailText(td);
+    let meta = [td.subtrack, td.note].filter(Boolean).map(escapeHtml).join(" · ");
     let price = money(td);
     let mark = `<span class="tl-mark"><span class="tl-date">${showDate ? escapeHtml(formatMonthDay(td.dateKey)) : ""}</span><span class="tl-dot"></span></span>`;
     return `<div class="event-item tl-item${saved}">${rowMain(td, meta, price, mark)}${saveStarHtml(eventKey, isSaved, {popupAction: true})}</div>`;

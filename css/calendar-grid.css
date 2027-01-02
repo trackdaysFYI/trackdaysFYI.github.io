@@ -46,9 +46,11 @@
   font-size: .75rem;
   line-height: 1.1rem;
 }
-.short-event b, .short-event span {overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.short-event b, .short-event .short-event-host {overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .short-event b {flex: 0 1 auto; max-width: 75%;}
-.short-event span {flex: 1; color: var(--muted);}
+.short-event .event-icons {align-self: center; margin-left: auto; font-size: .875rem; max-width: 50%;}
+.short-event .event-icons svg {min-width: 0;}
+.short-event .short-event-host {flex: 1; color: var(--muted);}
 .short-event.saved {border-color: #e0b000;}
 .date-cell:has(.day-details) {box-shadow: inset 0 -3px var(--selected); cursor: pointer;}
 .expanded .date-cell:has(.day-details) .date-select {flex: none; min-height: 0;}
