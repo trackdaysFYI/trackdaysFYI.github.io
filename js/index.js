@@ -50,11 +50,10 @@ import {
 } from "./map.js";
 import {syncOpenPopup, updateTrackPopup, wirePopupActions} from "./popup.js";
 import {
-  finishLapRecordsPreload,
   initIndexLapRecords,
-  loadAllLapRecords,
   loadTrackRecords,
   openRecordForm,
+  preloadLapRecords,
   resetRecordForm,
   setRecordsOpen,
 } from "./index-lap-records.js";
@@ -76,6 +75,8 @@ const showSchoolsToggleElement = document.getElementById("showSchools");
 const showRacesToggleElement = document.getElementById("showRaces");
 const exportSavedEventsElement = document.getElementById("exportSavedEvents");
 const resetElement = document.getElementById("resetFilters");
+const finder = document.querySelector(".finder");
+const retryElement = document.getElementById("finderRetry");
 
 const daySelectControl = createMultiselect(daySelectElement);
 const orgSelectControl = createMultiselect(orgSelectElement);
@@ -216,27 +217,23 @@ async function fetchAndNormalizeTrackdays() {
   let rawOrgs = data.orgs;
   let rawTracks = data.tracks;
 
-  document.getElementById("eventInfoText").hidden = false;
-  document.getElementById("eventInfoSpinner").hidden = true;
-
-  state.tracks = rawTracks.reduce((obj, v) => {
+  let tracks = rawTracks.reduce((obj, v) => {
     if (!v.trackId) return obj;
     obj[String(v.trackId)] = v;
     return obj;
   }, {});
-  migrateSavedEventTrackIds(state.tracks);
   let orgList = rawOrgs.map(org => ({
     ...org,
     numEvents: org.events.length,
     events: org.events.map(e => ({...e, org: org.orgNickname, url: e.url || org.url})),
   }));
   let todayKey = todayIso();
-  state.trackdays = orgList.flatMap(({events}) => events).map(td => {
+  let trackdays = orgList.flatMap(({events}) => events).map(td => {
     let parsed = parseIsoDate(td.date);
     let dateKey = parsed ? formatIsoUtcDate(parsed) : String(td.date || "");
     return {...td, dateKey, weekday: weekdayShort(dateKey)};
-  }).filter((td) => td.dateKey >= todayKey && td.trackId && state.tracks[td.trackId]);
-  state.trackdays.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  }).filter((td) => td.dateKey >= todayKey && td.trackId && tracks[td.trackId]);
+  trackdays.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 
   orgList = orgList.map(({events, ...item}) => ({
     ...item,
@@ -246,11 +243,14 @@ async function fetchAndNormalizeTrackdays() {
   }));
   orgList.sort((a, b) => a.org.localeCompare(b.org));
 
-  let lastSync = orgList.reduce((prev, curr) => prev.syncTimeUTC > curr.syncTimeUTC ? prev : curr).syncTimeUTC;
-  document.getElementById("lastSyncMessage").innerText = formatRelativeTime(lastSync);
-  document.getElementById("numTrackdays").innerText = state.trackdays.reduce((sum, td) => sum + [...td.eventType].filter(t => EVENT_TYPES[t]).length, 0);
-  document.getElementById("numOrgs").innerText = new Set(state.trackdays.map(a => a.org)).size;
+  let lastSync = orgList.reduce((latest, org) => org.syncTimeUTC > latest ? org.syncTimeUTC : latest, null);
+  document.getElementById("lastSyncMessage").innerText = lastSync ? formatRelativeTime(lastSync) : "unknown";
+  document.getElementById("numTrackdays").innerText = trackdays.reduce((sum, td) => sum + [...td.eventType].filter(t => EVENT_TYPES[t]).length, 0);
+  document.getElementById("numOrgs").innerText = new Set(trackdays.map(a => a.org)).size;
 
+  migrateSavedEventTrackIds(tracks);
+  state.tracks = tracks;
+  state.trackdays = trackdays;
   state.orgs = orgList.reduce((result, org) => {
     result[org.orgNickname] = org;
     return result;
@@ -420,7 +420,6 @@ function requestedFinderTrackId() {
 function openTrack(trackKey) {
   if (trackKey !== state.lastOpenedTrack) resetRecordForm();
   state.lastOpenedTrack = trackKey;
-  // Cache hit when PRELOAD_ALL_LAP_RECORDS; otherwise fetches this track (see index-lap-records.js).
   loadTrackRecords(trackKey);
 }
 
@@ -432,39 +431,49 @@ function applyFinderTrackDeepLink() {
   focusTrackMarker(trackId);
 }
 
+function showFinderStatus(resultsState, message, hostMessage) {
+  finder.dataset.resultsState = resultsState;
+  retryElement.hidden = resultsState !== "error";
+  document.getElementById("finderResultsMessage").textContent = message;
+  finder.querySelector(".finder-mobile-status").textContent = message;
+  document.getElementById("finderHostStatus").textContent = hostMessage;
+}
+
 async function visualizeData() {
+  showFinderStatus("loading", "Loading events...", "Loading hosts…");
   try {
-    // Lap records: PRELOAD_ALL_LAP_RECORDS in index-lap-records.js. Drop loadAllLapRecords from this
-    // Promise.all (and set that flag false) to switch back to per-track loading on popup open.
-    await Promise.all([fetchAndNormalizeTrackdays(), loadAllLapRecords()]);
-    finishLapRecordsPreload();
-    createTrackMarkers({
-      onTrackOpen: openTrack,
-      onPopupOpen: syncOpenPopup,
-    });
-    wireHomeAndRadius(refresh);
-    wireFilterControls();
-    alertOnMissingSavedEvents();
-    resetHome(refresh);
-    applyFinderTrackDeepLink();
-  } catch (error) {
-    document.getElementById("eventInfoText").hidden = true;
-    const spinner = document.getElementById("eventInfoSpinner");
-    spinner.hidden = false;
-    spinner.querySelector("span").innerText = "Unable to retrieve events.";
-    const loadingImg = spinner.querySelector("img");
-    if (loadingImg) loadingImg.hidden = true;
-    alert("Error: unable to retrieve data");
+    await fetchAndNormalizeTrackdays();
+  } catch {
+    showFinderStatus("error", "Couldn’t load events.", "Hosts unavailable");
+    return;
   }
+
+  createTrackMarkers({
+    onTrackOpen: openTrack,
+    onPopupOpen: syncOpenPopup,
+  });
+  wireHomeAndRadius(refresh);
+  wireFilterControls();
+  resetHome(refresh);
+  document.getElementById("eventInfoText").hidden = false;
+  document.getElementById("finderHostControl").hidden = false;
+  finder.querySelector(".filter-bar").disabled = false;
+  document.getElementById("map").inert = false;
+  document.getElementById("finderEventList").hidden = false;
+  finder.dataset.resultsState = "ready";
+  applyFinderTrackDeepLink();
+  if (Object.keys(state.orgs).length) alertOnMissingSavedEvents();
 }
 
 initIndexLapRecords({updateTrackPopup});
 initIndexSuggest();
 initCalendarMonth({updateCalendar, refresh});
 wireStaticListeners();
+retryElement.addEventListener("click", visualizeData);
 getGPSLocation((opts) => {
   refresh(opts);
   // GPS can arrive after the first resetHome and would otherwise steal the deep-linked view.
   applyFinderTrackDeepLink();
 });
 visualizeData();
+preloadLapRecords();

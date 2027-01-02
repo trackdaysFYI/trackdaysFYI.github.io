@@ -12,13 +12,11 @@ import {
 import {state} from "./filters.js";
 
 let lapRecords = {tracks: {}};
-let recordLoads = {};
 export let recordsUi = {open: false, submitting: false, submitId: 0};
-// Toggle: true = fetch all tracks' lap records with getTrackdays (current).
+// Toggle: true = preload all tracks' lap records in the background.
 // false = per-track fetch in loadTrackRecords on popup/form open (use when volume grows).
-// Also stop awaiting loadAllLapRecords() from visualizeData when flipping to false.
 const PRELOAD_ALL_LAP_RECORDS = true;
-let lapRecordsPreloadOk = false;
+let lapRecordsPreload;
 let onPopupUpdate = null;
 let recordDialogCtrl = null;
 
@@ -37,35 +35,25 @@ function recordClassName(record) {
   return record.vehicleClass || "";
 }
 
-export async function loadAllLapRecords() {
-  lapRecordsPreloadOk = false;
-  if (!PRELOAD_ALL_LAP_RECORDS) return;
+export function preloadLapRecords() {
+  if (PRELOAD_ALL_LAP_RECORDS) lapRecordsPreload = fetchAllLapRecords();
+}
+
+async function fetchAllLapRecords() {
   try {
     let records = await fetchJson(LAP_RECORDS_URL + "?maxPerClass=3");
     if (!Array.isArray(records)) throw new Error("Unable to load lap records.");
-    let byTrack = {};
+    let byTrack = new Map();
     records.forEach((record) => {
       let key = String(record.trackId || "");
       if (!key) return;
-      if (!byTrack[key]) byTrack[key] = [];
-      byTrack[key].push(record);
+      if (!byTrack.has(key)) byTrack.set(key, []);
+      byTrack.get(key).push(record);
     });
-    Object.keys(byTrack).forEach((key) => {
-      lapRecords.tracks[key] = {records: byTrack[key], loading: false, loaded: true, error: ""};
-    });
-    lapRecordsPreloadOk = true;
-  } catch (err) {
-    // Leave cache empty so loadTrackRecords can still fetch per track on open.
+    return byTrack;
+  } catch {
+    return null;
   }
-}
-
-export function finishLapRecordsPreload() {
-  if (!PRELOAD_ALL_LAP_RECORDS || !lapRecordsPreloadOk || !state.tracks) return;
-  Object.keys(state.tracks).forEach((key) => {
-    let id = catalogTrackId(key);
-    if (!id || lapRecords.tracks[id]) return;
-    lapRecords.tracks[id] = {records: [], loading: false, loaded: true, error: ""};
-  });
 }
 
 export async function loadTrackRecords(trackKey) {
@@ -79,18 +67,16 @@ export async function loadTrackRecords(trackKey) {
     onPopupUpdate?.();
     return;
   }
-  // Per-track path (also fallback if PRELOAD_ALL_LAP_RECORDS failed or is false).
-  let token = {};
-  recordLoads[id] = token;
   lapRecords.tracks[id] = {records: [], loading: true, loaded: false, error: ""};
   if (state.lastOpenedTrack === trackKey) onPopupUpdate?.();
   try {
-    let records = await fetchJson(LAP_RECORDS_URL + "?trackId=" + encodeURIComponent(id) + "&maxPerClass=3");
-    if (recordLoads[id] !== token) return;
+    let preloaded = await lapRecordsPreload;
+    let records = preloaded
+      ? preloaded.get(id) || []
+      : await fetchJson(LAP_RECORDS_URL + "?trackId=" + encodeURIComponent(id) + "&maxPerClass=3");
     if (!Array.isArray(records)) throw new Error("Unable to load lap records.");
     lapRecords.tracks[id] = {records, loading: false, loaded: true, error: ""};
   } catch (err) {
-    if (recordLoads[id] !== token) return;
     lapRecords.tracks[id] = {
       records: [],
       loading: false,

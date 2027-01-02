@@ -245,7 +245,7 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
 
 .btn-action {background: transparent; color: var(--soft); border: 1px solid var(--line); font: inherit;}
 .btn-action:hover {border-color: var(--selected);}
-.filter-bar {display: flex; flex-direction: column; text-align: left; gap: .625rem; margin-bottom: 1rem; font-size: .875rem; font-weight: 550;}
+.filter-bar {display: flex; flex-direction: column; text-align: left; gap: .625rem; min-inline-size: 0; margin: 0 0 1rem; padding: 0; border: 0; font-size: .875rem; font-weight: 550;}
 .filter-label {font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);}
 .filter-group {display: flex; flex-direction: column; min-width: 0; gap: .25rem;}
 .toggle-row, .secondary-row {display: grid; gap: .625rem; align-items: end;}
@@ -298,6 +298,48 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
   border-width: 0 1.5px 1.5px 0;
   transform: translateY(-2px) rotate(45deg);
   flex: none;
+}
+#finderHostStatus {color: var(--muted);}
+#finderHostStatus::after {content: none;}
+.filter-bar :disabled {cursor: default;}
+
+.finder-map {position: relative;}
+#map[inert] {visibility: hidden;}
+.finder-results-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  padding: clamp(2rem, 7vh, 4rem) 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  text-align: center;
+}
+.finder-results-panel p {margin: 0; font-size: 1.125rem; font-weight: 700;}
+.finder-results-panel .btn-action {padding: .45rem 1rem; border-radius: 6px;}
+.finder-progress {width: 8rem; height: 4px; border-radius: 999px; overflow: hidden; background: var(--line);}
+.finder-progress::before {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--selected);
+  animation: finder-progress-slide 1.1s ease-in-out infinite alternate;
+}
+@keyframes finder-progress-slide {to {transform: translateX(150%);}}
+@media (prefers-reduced-motion: reduce) {
+  .finder-progress::before {animation: none; margin-inline: auto;}
+}
+.finder-mobile-status {display: none; margin: 0 0 1rem; color: var(--selected); font-weight: 700;}
+.finder[data-results-state="ready"] .finder-results-panel,
+.finder[data-results-state="ready"] #finderHostStatus,
+.finder[data-results-state="error"] .finder-progress {display: none;}
+@media (width < 62rem) {
+  .finder:not([data-results-state="ready"]) .finder-mobile-status {display: block;}
 }
 
 .slider-row {display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: center; height: 1.75rem;}

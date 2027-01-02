@@ -47,7 +47,7 @@
 
   <link href="css/tokens.css" type="text/css" rel="stylesheet" />
   <link href="css/multiselect-dropdown.css" type="text/css" rel="stylesheet" />
-  <link href="css/site.css?v=popup-theme" type="text/css" rel="stylesheet" />
+  <link href="css/site.css?v=finder-loading" type="text/css" rel="stylesheet" />
   <link href="css/calendar.css" type="text/css" rel="stylesheet" />
   <link href="css/record-form.css" type="text/css" rel="stylesheet" />
 
@@ -77,10 +77,6 @@
         <span><strong id="numTrackdays"></strong> events · <strong id="numOrgs"></strong> organizers</span>
         <br>
         Updated <button id="lastSyncMessage" type="button"></button>
-      </div>
-      <div id="eventInfoSpinner">
-        <span>Loading events…</span>
-        <img src="loading.gif" width="18" alt="">
       </div>
     </div>
     <a href="records.html">Lap records <span aria-hidden="true">↗</span></a>
@@ -112,8 +108,9 @@
 
   <main>
     <div id="syncInfo"></div>
-    <div class="finder">
-      <div class="filter-bar">
+    <div class="finder" data-results-state="loading">
+      <p class="finder-mobile-status" aria-hidden="true">Loading events...</p>
+      <fieldset class="filter-bar" aria-label="Event filters" disabled>
         <div class="toggle-row">
           <div class="filter-group">
             <span class="filter-label">Vehicle</span>
@@ -161,20 +158,32 @@
 
           <div class="filter-group host-group">
             <span class="filter-label">Host</span>
-            <select multiple id="orgSelect" data-multiselect-search="true" data-multiselect-select-all="true"
-              data-txtNothingSelected="No Hosts Selected" data-txtNothingAvailable="No Hosts Found"
-              data-txtSelectedSuffix="hosts selected" data-txtSearch="Search Hosts" data-height="16rem"></select>
+            <span id="finderHostStatus" class="multiselect-trigger">Loading hosts…</span>
+            <div id="finderHostControl" hidden>
+              <select multiple id="orgSelect" data-multiselect-search="true" data-multiselect-select-all="true"
+                data-txtNothingSelected="No Hosts Selected" data-txtNothingAvailable="No Hosts Found"
+                data-txtSelectedSuffix="hosts selected" data-txtSearch="Search Hosts" data-height="16rem"></select>
+            </div>
           </div>
         </div>
 
         <button id="resetFilters" class="btn-action" type="button">Reset filters</button>
-      </div>
+      </fieldset>
 
       <div class="finder-results">
-        <div id="map" role="region" aria-label="Track map"></div>
-        <div id="calendar" class="cal cal-month-detail"></div>
-        <div class="calendar-export">
-          <button id="exportSavedEvents" class="btn-action" type="button" title="Download saved events as an ICS calendar file">Export ICS Calendar</button>
+        <div class="finder-map">
+          <div id="map" role="region" aria-label="Track map" inert></div>
+          <div class="finder-results-panel">
+            <p id="finderResultsMessage" role="status">Loading events...</p>
+            <div class="finder-progress" aria-hidden="true"></div>
+            <button id="finderRetry" class="btn-action" type="button" hidden>Retry</button>
+          </div>
+        </div>
+        <div id="finderEventList" hidden>
+          <div id="calendar" class="cal cal-month-detail"></div>
+          <div class="calendar-export">
+            <button id="exportSavedEvents" class="btn-action" type="button" title="Download saved events as an ICS calendar file">Export ICS Calendar</button>
+          </div>
         </div>
       </div>
     </div>
