@@ -348,6 +348,10 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
 .slider-row input[type=range]::-webkit-slider-runnable-track {background: var(--line);}
 .slider-row input[type=range]::-webkit-slider-thumb {background: var(--selected);}
 .filter-bar button:hover {border-color: var(--selected);}
+.filter-actions {display: flex; gap: .4rem; margin-top: auto;}
+#resetFilters {flex: 1;}
+#resetFilters:enabled:hover {border-color: #c65a60;}
+#exportSavedEvents {display: grid; place-items: center; flex: 0 0 2.25rem; padding: 0;}
 .filter-bar :focus-visible {outline: 2px solid var(--selected); outline-offset: 2px;}
 #map .leaflet-marker-icon:not([title="Home"]) svg {transform: scale(.8); transform-origin: 6px 24px;}
 #map .leaflet-control-zoom {border: none; overflow: hidden; box-shadow: 0 1px 5px #13203340;}
@@ -366,7 +370,6 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
   .filter-bar .segmented button:hover {background: var(--row-hover, var(--field));}
   .toggle-row .filter-label {border-bottom: 1px solid var(--line); padding-bottom: .25rem;}
   #resetFilters {background: transparent;}
-  #resetFilters:hover {color: var(--selected); border-color: var(--selected);}
 }
 @media (max-width: 71rem) {
   .filter-bar {font-size: .8rem;}
@@ -415,8 +418,6 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
 }
 
 #calendar {display: flow-root; margin-top: 1.6rem;}
-.calendar-export {display: flex; justify-content: center; width: 100%; clear: both; margin: 0.85rem 0 0.2rem;}
-.calendar-export .btn-action {border-radius: 6px; padding: 0.4rem 1.05rem; line-height: 1.35; font-size: 0.85rem;}
 
 #calendar, #calendar-dates {text-align: left; color: var(--soft);}
 .cal .cal-grid {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px;}

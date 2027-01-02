@@ -1,17 +1,9 @@
 @media (min-width: 62rem) {
   .finder {align-items: stretch;}
-  .filter-bar {justify-content: space-between;}
   .finder-results, .finder-map {display: grid; min-width: 0;}
 }
 
 #calendar {margin-top: 1rem;}
-.calendar-tools {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .6rem;
-  padding-block: .5rem;
-}
 #calendar .btn-action {font-size: .8rem; padding: .35rem .7rem; border-radius: 5px;}
 #calendar-dates {border: 1px solid var(--line); border-radius: 6px; overflow: hidden;}
 .weekday-headings, .week {display: grid; grid-template-columns: var(--weekday-columns, repeat(7, minmax(0, 1fr))); gap: 1px;}

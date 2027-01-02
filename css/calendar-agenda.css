@@ -1,6 +1,5 @@
 @media (width < 62rem) {
   #calendar {margin-top: .5rem;}
-  #calendar .calendar-tools {justify-content: flex-start; flex-wrap: wrap;}
   #calendar .btn-action {min-height: 2.5rem;}
   .agenda-period {font-size: .95rem; margin: 0; padding: .5rem; text-align: center;}
   .agenda-date:disabled {opacity: .38;}
