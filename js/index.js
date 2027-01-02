@@ -160,6 +160,16 @@ function refresh({trackVisibility = false, popup = false, calendar = false, drop
   }
 }
 
+function setTrackSelected(trackId, selected) {
+  if (selected) state.deselectedTrackIds.delete(trackId);
+  else state.deselectedTrackIds.add(trackId);
+}
+
+function applyTrackSelection() {
+  writeStoredList(STORAGE_KEYS.tracksOff, state.deselectedTrackIds);
+  refresh({trackVisibility: true, popup: true, calendar: true});
+}
+
 function resetDateFilters() {
   state.dateFilterStart = null;
   state.dateFilterEnd = null;
@@ -327,11 +337,9 @@ function wireFilterControls() {
   });
   trackSelectElement.addEventListener("change", () => {
     for (const option of trackSelectElement.options) {
-      if (option.selected) state.deselectedTrackIds.delete(option.value);
-      else state.deselectedTrackIds.add(option.value);
+      setTrackSelected(option.value, option.selected);
     }
-    writeStoredList(STORAGE_KEYS.tracksOff, state.deselectedTrackIds);
-    refresh({trackVisibility: true, popup: true, calendar: true});
+    applyTrackSelection();
   });
 
   ensureDefaultToggleCodes(STORAGE_KEYS.vehicleTypes, Object.keys(VEHICLE_TYPES));
@@ -511,7 +519,15 @@ async function visualizeData() {
   createTrackMarkers({
     onTrackOpen: openTrack,
     onPopupOpen: syncOpenPopup,
-    onTrackContextMenu: openTrackContextMenu,
+    onTrackContextMenu(track, marker) {
+      const trackId = marker.options.trackId;
+      const hidden = state.deselectedTrackIds.has(trackId);
+      openTrackContextMenu(track, marker, hidden, () => {
+        setTrackSelected(trackId, hidden);
+        applyTrackSelection();
+        updateTrackDropdown();
+      });
+    },
   });
   wireHomeAndRadius(refresh);
   wireFilterControls();

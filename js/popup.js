@@ -20,14 +20,20 @@ function trackLinks(track, showLabels = false) {
   ).join("");
 }
 
-export function openTrackContextMenu(track, marker) {
+export function openTrackContextMenu(track, marker, hidden, toggleTrack) {
   const [, anchorY] = marker.options.icon.options.iconAnchor;
   const popup = new L.Popup({className: "track-context-popup", closeButton: false, offset: [0, -anchorY]})
     .setLatLng(marker.getLatLng())
-    .setContent(`<nav class="track-context-links" aria-label="${escapeHtml(track.name)}">${trackLinks(track, true)}</nav>`)
+    .setContent(`<div class="track-context-links" role="group" aria-label="${escapeHtml(track.name)}"><button type="button">${hidden ? "Unhide track events" : "Hide track events"}</button>${trackLinks(track, true)}</div>`)
     .openOn(map);
   const element = popup.getElement();
-  element.querySelector("a").focus({preventScroll: true});
+  const toggle = element.querySelector("button");
+  toggle.focus({preventScroll: true});
+  toggle.addEventListener("click", () => {
+    popup.close();
+    toggleTrack();
+    marker.getElement()?.focus({preventScroll: true});
+  });
   element.addEventListener("click", event => {
     if (event.target.closest("a")) {
       // Let the browser open the link before Leaflet removes it.
