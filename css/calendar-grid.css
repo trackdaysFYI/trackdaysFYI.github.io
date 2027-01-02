@@ -80,33 +80,23 @@
 
 .date-range-controls {display: flex; gap: .35rem;}
 .filter-bar .date-range-toggle {flex: 1; min-width: 0; height: auto; min-height: 2rem; text-align: center;}
-.finder-dialog {
-  width: min(23rem, calc(100% - 1.5rem));
-  padding: .85rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--soft);
-}
-.finder-dialog::backdrop {background: #0008;}
-.finder-dialog h2 {font-size: 1rem; margin: 0;}
-.finder-dialog p {font-size: .85rem; color: var(--muted); margin: .45rem 0;}
-.calendar-export-options {display: grid; gap: .4rem; margin-top: .75rem;}
-.calendar-export-options button {min-height: 2.25rem; border-radius: 6px;}
-.date-picker-months {max-height: min(60dvh, 28rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;}
+.finder-dialog {--form-max: 23rem;}
+.calendar-export-options {display: grid; gap: .4rem;}
+.calendar-export-options .dialog-action {--form-btn-min: 2.25rem;}
+.date-picker-status {color: var(--form-muted); margin: 0 0 .45rem;}
+.date-picker-months {max-height: min(60dvh, 28rem, calc(100dvh - 8rem)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;}
 .date-picker-months h3 {margin: .4rem 0; font-size: .9rem;}
 .date-picker-grid {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; margin-block: .5rem;}
-.date-picker-weekday {color: var(--muted); text-align: center; font-size: .72rem;}
+.date-picker-weekday {color: var(--form-muted); text-align: center; font-size: .72rem;}
 .date-picker-day {
   min-height: 2.45rem;
   border: 1px solid transparent;
-  border-radius: 4px;
-  background: var(--field);
-  color: var(--soft);
+  border-radius: var(--form-input-radius, 6px);
+  background: var(--form-input-bg);
+  color: var(--form-ink);
   font: inherit;
 }
 .date-picker-day.is-previewed {background: var(--accent-glow);}
 .date-picker-day[aria-pressed="true"] {background: var(--accent-glow); border-color: var(--selected);}
 .date-picker-day:hover:not(:disabled) {border-color: var(--selected);}
-.date-range-dialog button:disabled {opacity: .4;}
-.date-range-dialog button:focus-visible {outline: 2px solid var(--selected); outline-offset: 1px;}
+.date-picker-day:disabled {opacity: .4;}

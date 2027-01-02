@@ -1,14 +1,12 @@
-/* Shared suggest and lap-record dialogs.
-   Fallbacks are the map page. The records page sets --form-* for its darker theme.
-   Font size comes from --form-size, set on the map page only, so each page keeps its own type. */
-.suggest-dialog {width: min(var(--form-max, 30rem), calc(100vw - 2rem)); overflow: visible; padding: var(--form-pad, 15px 15px 13px); border: 0; border-radius: var(--form-radius, 14px); background: var(--form-bg, var(--panel-bg)); color: var(--form-ink, var(--panel-ink)); font-size: var(--form-size); text-align: left; box-shadow: var(--form-shadow, 0 16px 50px rgba(0, 0, 0, 0.35));}
-.suggest-dialog::backdrop {background: var(--form-backdrop, rgba(20, 22, 26, 0.55));}
+/* Shared dialog chrome and review form controls. Each page supplies its --form-* theme. */
+:is(.finder-dialog, .suggest-dialog) {width: min(var(--form-max, 30rem), calc(100% - 2rem)); overflow: visible; padding: var(--form-pad, 15px 15px 13px); border: var(--form-border, 0); border-radius: var(--form-radius, 14px); background: var(--form-bg, var(--panel-bg)); color: var(--form-ink, var(--panel-ink)); font-size: var(--form-size); text-align: left; box-shadow: var(--form-shadow, 0 16px 50px rgba(0, 0, 0, 0.35));}
+:is(.finder-dialog, .suggest-dialog)::backdrop {background: var(--form-backdrop, rgba(20, 22, 26, 0.55));}
 .suggest-dialog, .suggest-dialog input, .suggest-dialog textarea {-webkit-user-select: text; -ms-user-select: text; user-select: text;}
 .suggest-dialog select {-webkit-user-select: auto; -ms-user-select: auto; user-select: auto;}
-.suggest-head {display: flex; align-items: center; gap: var(--form-head-gap, 8px); margin: var(--form-head-margin, 0 0 9px);}
-.suggest-head b {flex: 1; font-size: var(--form-title-size, 16px); font-weight: 650; color: var(--form-title-color, inherit);}
-.suggest-close {border: 0; border-radius: 8px; width: var(--form-close-size, 30px); height: var(--form-close-size, 30px); padding: 0; font: inherit; font-size: var(--form-close-font, 20px); line-height: 1; color: var(--form-muted, var(--panel-muted)); background: transparent; cursor: pointer;}
-.suggest-close:hover {background: var(--form-hover, var(--panel-surface));}
+:is(.dialog-head, .suggest-head) {display: flex; align-items: center; gap: var(--form-head-gap, 8px); margin: var(--form-head-margin, 0 0 9px);}
+:is(.dialog-head h2, .suggest-head b) {flex: 1; font-size: var(--form-title-size, 16px); font-weight: 650; color: var(--form-title-color, inherit);}
+:is(.dialog-close, .suggest-close) {border: 0; border-radius: 8px; flex-shrink: 0; width: var(--form-close-size, 30px); height: var(--form-close-size, 30px); padding: 0; font: inherit; font-size: var(--form-close-font, 20px); line-height: 1; color: var(--form-muted, var(--panel-muted)); background: transparent; cursor: pointer;}
+:is(.dialog-close, .suggest-close):hover {background: var(--form-hover, var(--panel-surface));}
 .suggest-dialog .rec-form {display: flex; flex-direction: column; gap: var(--form-gap, 7px); position: relative; max-height: calc(100vh - 4.5rem); overflow: auto;}
 .suggest-dialog .rec-types {display: flex; gap: var(--form-types-gap, 5px); margin: 0; flex-wrap: wrap; align-items: center;}
 .suggest-dialog .rec-type {border: 0; border-radius: 999px; padding: var(--form-chip-pad, 3px 10px); font: inherit; font-size: var(--form-chip-size, 13px); font-weight: 650; color: var(--form-muted, var(--panel-muted)); background: var(--form-chip-bg, var(--panel-soft)); cursor: pointer;}
@@ -42,10 +40,11 @@
 .suggest-dialog .suggest-matches button:hover {background: var(--form-chip-bg, var(--panel-soft));}
 .suggest-dialog .rec-field textarea {resize: vertical; min-height: var(--form-note-min, 2rem);}
 .suggest-dialog .rec-form-actions {display: flex; gap: var(--form-actions-gap, 6px); margin-top: var(--form-actions-margin, 3px);}
-.suggest-dialog .rec-form-actions button {flex: 1; border: 0; border-radius: var(--form-btn-radius, 8px); min-height: var(--form-btn-min, auto); padding: var(--form-btn-pad, 7px 10px); font: inherit; font-size: var(--form-btn-size, 14px); font-weight: 650; cursor: pointer;}
-.suggest-dialog .rec-submit {color: #fff; background: var(--accent);}
+.suggest-dialog .rec-form-actions button,
+.finder-dialog .dialog-action {flex: 1; border: 0; border-radius: var(--form-btn-radius, 8px); min-height: var(--form-btn-min, auto); padding: var(--form-btn-pad, 7px 10px); font: inherit; font-size: var(--form-btn-size, 14px); font-weight: 650; cursor: pointer;}
+:is(.finder-dialog .dialog-action-primary, .suggest-dialog .rec-submit) {color: #fff; background: var(--accent);}
 .suggest-dialog .rec-submit:disabled {opacity: 0.6; cursor: default;}
-.suggest-dialog .rec-cancel {color: var(--form-muted, var(--panel-muted)); background: var(--form-chip-bg, var(--panel-soft));}
+:is(.finder-dialog .dialog-action-secondary, .suggest-dialog .rec-cancel) {color: var(--form-muted, var(--panel-muted)); background: var(--form-chip-bg, var(--panel-soft));}
 .suggest-dialog .rec-form-msg {margin: 0; font-size: var(--form-msg-size, 13px); text-align: center;}
 .suggest-dialog .rec-form-msg.ok {color: var(--form-ok, var(--panel-ok));}
 .suggest-dialog .rec-form-msg.err {color: var(--form-err, var(--panel-err));}

@@ -216,17 +216,25 @@
     <p>© 2023-2027 Trackdays.fyi</p>
   </footer>
 
-  <dialog id="dateRangeDialog" class="finder-dialog date-range-dialog" aria-labelledby="dateRangeTitle">
-    <h2 id="dateRangeTitle">Date range</h2>
-    <p data-date-status role="status"></p>
-    <div class="date-picker-months" data-date-months tabindex="0" role="group" aria-label="Scrollable months"></div>
+  <dialog id="dateRangeDialog" class="finder-dialog" aria-labelledby="dateRangeTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="dateRangeTitle">Date range</h2>
+      <button type="submit" class="dialog-close" aria-label="Close">×</button>
+    </form>
+    <p class="date-picker-status" data-date-status role="status"></p>
+    <div class="date-picker-months" data-date-months tabindex="0" role="group" aria-label="Scrollable months" autofocus></div>
   </dialog>
 
   <dialog id="calendarExportDialog" class="finder-dialog" aria-labelledby="calendarExportTitle" closedby="any">
-    <h2 id="calendarExportTitle">Export ICS calendar</h2>
-    <form method="dialog" class="calendar-export-options">
-      <button class="btn-action" type="submit" value="matching">Matching and saved events</button>
-      <button class="btn-action" type="submit" value="saved">Saved events only</button>
+    <form method="dialog">
+      <div class="dialog-head">
+        <h2 id="calendarExportTitle">Export ICS calendar</h2>
+        <button type="submit" class="dialog-close" aria-label="Close">×</button>
+      </div>
+      <div class="calendar-export-options">
+        <button class="dialog-action dialog-action-primary" type="submit" value="matching" autofocus>Matching and saved events</button>
+        <button class="dialog-action dialog-action-secondary" type="submit" value="saved">Saved events only</button>
+      </div>
     </form>
   </dialog>
 

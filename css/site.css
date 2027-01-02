@@ -138,7 +138,6 @@ footer a {color: var(--accent);}
 button.suggest-link {border: 0; padding: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; cursor: pointer;}
 .popup-timeline .missing-event-link {display: block; width: 100%; margin-top: 6px; border: 0; padding: 0; background: transparent; font: inherit; font-size: 11px; font-weight: 650; color: var(--accent); text-align: center; cursor: pointer;}
 .popup-timeline .missing-event-link:hover {text-decoration: underline;}
-.suggest-dialog {--form-size: 14px;}
 .leaflet-container {font-family: unset}
 .leaflet-popup-content-wrapper, .leaflet-popup-tip {background: rgb(240, 240, 240);}
 .leaflet-popup-content {text-align: center; padding-right: 5px; margin: 8px 5px 8px 5px;}
@@ -183,7 +182,36 @@ input[type=date] {background-color: var(--soft); font-family: "Noto Sans"; curso
   --accent: #326ca5;
   --accent-soft: #225580;
 }
-[data-theme="light"] :is(.leaflet-popup, .suggest-dialog) {
+:is(.finder-dialog, .suggest-dialog) {
+  --form-size: 14px;
+  --form-border: 1px solid var(--line);
+  --form-bg: var(--bg);
+  --form-ink: var(--soft);
+  --form-muted: var(--muted);
+  --form-label: var(--muted);
+  --form-input-bg: var(--field);
+  --form-chip-bg: var(--form-input-bg);
+  --form-hover: var(--form-chip-bg);
+  --form-scheme: dark;
+  --form-ok: #7dcea0;
+  --form-err: #ffaca0;
+  color-scheme: var(--form-scheme);
+}
+[data-theme="light"] :is(.finder-dialog, .suggest-dialog) {
+  --form-chip-bg: var(--row-hover);
+  --form-scheme: light;
+  --form-ok: var(--panel-ok);
+  --form-err: var(--panel-err);
+}
+:is(.finder-dialog, .suggest-dialog) :focus-visible {
+  outline: 2px solid var(--selected);
+  outline-offset: 1px;
+}
+#suggestDialog :focus-visible {
+  /* Keep the focus ring inside controls at the edge of the scrolling form. */
+  outline-offset: -2px;
+}
+[data-theme="light"] .leaflet-popup {
   --panel-bg: #f3f6f9;
   --panel-ink: #182e43;
   --panel-muted: #516478;
